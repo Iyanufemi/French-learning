@@ -74,6 +74,7 @@ window.Speech = (() => {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = opts.lang || 'fr-FR';
       u.rate = opts.rate || 0.9;
+      u.pitch = Math.max(0.3, Math.min(2, (opts.pitch || 1) * (+(window.Store && Store.data.settings.pitch) || 1)));
       if (u.lang.startsWith('fr')) {
         const list = voices.length ? voices : loadVoices();
         const v = list.find(v => v.name === opts.voice) || list[0];

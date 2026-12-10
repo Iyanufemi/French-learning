@@ -15,7 +15,7 @@ window.Cards = (() => {
       doneToday++;
     }
     p.reviews = (p.reviews || 0) + 1;
-    Store.markActive();
+    Game.add(1, 'card');
   }
 
   function render() {

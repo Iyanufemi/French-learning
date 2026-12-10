@@ -3,14 +3,14 @@
 // Chat levels unlock after the stages listed in CHAT_UNLOCKS.
 // To add or change content, edit this file only.
 window.STAGES = [
-  { id: 1, title: 'Bonjour', en: 'Greetings and politeness', level: 'A1', phrases: [
+  { id: 1, title: 'Bonjour', tip: "Use « vous » with strangers and at work, « tu » with friends and family. Say « Bonjour » during the day and « Bonsoir » in the evening.", en: 'Greetings and politeness', level: 'A1', phrases: [
     ['Hello', 'Bonjour'], ['Good evening', 'Bonsoir'], ['Hi', 'Salut'], ['Goodbye', 'Au revoir'],
     ['See you soon', 'À bientôt'], ['Please', "S'il vous plaît|S'il te plaît"], ['Thank you very much', 'Merci beaucoup'],
     ["You're welcome", 'De rien|Je vous en prie'], ['Excuse me', 'Excusez-moi|Excuse-moi'], ['Sorry', 'Pardon|Désolé|Désolée'],
     ['How are you?', 'Comment allez-vous ?|Comment vas-tu ?|Ça va ?'], ["I'm fine, thank you", 'Je vais bien, merci|Ça va bien, merci'],
     ['And you?', 'Et vous ?|Et toi ?'], ['Yes, of course', 'Oui, bien sûr'], ['Have a nice day', 'Bonne journée']
   ]},
-  { id: 2, title: 'Moi', en: 'Introducing yourself', level: 'A1', phrases: [
+  { id: 2, title: 'Moi', tip: "« Je m'appelle » literally means “I call myself”. Many jobs and nationalities change for women: nigérian → nigériane, enchanté → enchantée.", en: 'Introducing yourself', level: 'A1', phrases: [
     ['My name is Ada', "Je m'appelle Ada"], ['What is your name?', "Comment vous appelez-vous ?|Comment tu t'appelles ?"],
     ['I am Nigerian', 'Je suis nigérian|Je suis nigériane'], ['I live in Paris', "J'habite à Paris"],
     ['Where are you from?', "D'où venez-vous ?|Vous venez d'où ?|Tu viens d'où ?"], ['I come from Lagos', 'Je viens de Lagos'],
@@ -20,14 +20,14 @@ window.STAGES = [
     ['Do you speak English?', 'Parlez-vous anglais ?|Vous parlez anglais ?|Tu parles anglais ?'],
     ["I don't understand", 'Je ne comprends pas'], ['Can you repeat, please?', "Pouvez-vous répéter, s'il vous plaît ?|Vous pouvez répéter, s'il vous plaît ?"]
   ]},
-  { id: 3, title: 'Les nombres', en: 'Numbers and prices', level: 'A1', phrases: [
+  { id: 3, title: 'Les nombres', tip: "French counts in twenties after 60: 70 = « soixante-dix » (60 + 10), 80 = « quatre-vingts » (4 × 20), 90 = « quatre-vingt-dix » (4 × 20 + 10).", en: 'Numbers and prices', level: 'A1', phrases: [
     ['One, two, three', 'Un, deux, trois'], ['Four, five, six', 'Quatre, cinq, six'], ['Seven, eight, nine, ten', 'Sept, huit, neuf, dix'],
     ['Eleven, twelve', 'Onze, douze'], ['Fifteen', 'Quinze'], ['Twenty', 'Vingt'], ['Thirty', 'Trente'], ['Fifty', 'Cinquante'],
     ['Seventy', 'Soixante-dix'], ['Eighty', 'Quatre-vingts'], ['Ninety', 'Quatre-vingt-dix'], ['One hundred', 'Cent'],
     ['How much is it?', "C'est combien ?|Combien ça coûte ?"], ["It's ten euros", "C'est dix euros|Ça fait dix euros"],
     ['What is your phone number?', 'Quel est votre numéro de téléphone ?|Quel est ton numéro de téléphone ?']
   ]},
-  { id: 4, title: 'Ma famille', en: 'Family and people', level: 'A1', phrases: [
+  { id: 4, title: 'Ma famille', tip: "“My” matches the thing you own, not you: « mon fils », « ma fille », « mes enfants ». Before a vowel, « ma » becomes « mon »: « mon amie ».", en: 'Family and people', level: 'A1', phrases: [
     ['I am married', 'Je suis marié|Je suis mariée'], ['I have two children', "J'ai deux enfants"],
     ['My wife is called Ada', "Ma femme s'appelle Ada"], ['My husband is an engineer', 'Mon mari est ingénieur'],
     ['My mother and my father', 'Ma mère et mon père'], ['I have a brother and a sister', "J'ai un frère et une sœur"],
@@ -37,7 +37,7 @@ window.STAGES = [
     ['This is my friend', "C'est mon ami|C'est mon amie"], ['He is tall', 'Il est grand'], ['She is very kind', 'Elle est très gentille'],
     ['We are a big family', 'Nous sommes une grande famille'], ['I love my family', "J'aime ma famille"]
   ]},
-  { id: 5, title: 'Tous les jours', en: 'Your daily routine', level: 'A1', phrases: [
+  { id: 5, title: 'Tous les jours', tip: "Some verbs take « me » because you do them to yourself: « je me réveille », « je me couche », « je me repose ».", en: 'Your daily routine', level: 'A1', phrases: [
     ['I wake up at six o’clock', 'Je me réveille à six heures'], ['I take a shower', 'Je prends une douche'],
     ['I eat breakfast', 'Je prends le petit-déjeuner|Je prends le petit déjeuner'], ['I drink coffee', 'Je bois du café'],
     ['I go to work', 'Je vais au travail'], ['I have lunch at noon', 'Je déjeune à midi'],
@@ -47,7 +47,7 @@ window.STAGES = [
     ['I am tired', 'Je suis fatigué|Je suis fatiguée'], ['Every day', 'Tous les jours'],
     ['At the weekend I rest', 'Le week-end, je me repose'], ['I work a lot', 'Je travaille beaucoup']
   ]},
-  { id: 6, title: "L'heure et les jours", en: 'Time and days', level: 'A1', phrases: [
+  { id: 6, title: "L'heure et les jours", tip: "Days and months have no capital letter in French: lundi, mai. Telling the time uses « heures »: « il est trois heures ».", en: 'Time and days', level: 'A1', phrases: [
     ['What time is it?', 'Quelle heure est-il ?'], ["It is three o'clock", 'Il est trois heures'],
     ['It is half past two', 'Il est deux heures et demie'], ['It is a quarter to six', 'Il est six heures moins le quart'],
     ['Monday, Tuesday, Wednesday', 'Lundi, mardi, mercredi'], ['Thursday, Friday', 'Jeudi, vendredi'],
@@ -56,7 +56,7 @@ window.STAGES = [
     ['The meeting is on Friday', 'La réunion est vendredi'], ['In the morning and in the afternoon', "Le matin et l'après-midi"],
     ['At what time?', 'À quelle heure ?'], ['My birthday is in May', 'Mon anniversaire est en mai'], ['I am late', 'Je suis en retard']
   ]},
-  { id: 7, title: 'À table', en: 'Food and restaurants', level: 'A1', phrases: [
+  { id: 7, title: 'À table', tip: "« Je voudrais » (I would like) is the polite way to order. « Du, de la, de l', des » mean “some”: du pain, de l'eau.", en: 'Food and restaurants', level: 'A1', phrases: [
     ['A table for two, please', "Une table pour deux, s'il vous plaît"], ['The menu, please', "La carte, s'il vous plaît|Le menu, s'il vous plaît"],
     ['I would like a coffee', 'Je voudrais un café'], ['I would like the chicken', 'Je voudrais le poulet'],
     ['A bottle of water, please', "Une bouteille d'eau, s'il vous plaît"],
@@ -66,7 +66,7 @@ window.STAGES = [
     ['Can I pay by card?', 'Je peux payer par carte ?|Puis-je payer par carte ?'], ['Enjoy your meal', 'Bon appétit'],
     ['With some bread, please', "Avec du pain, s'il vous plaît"], ['Without sugar', 'Sans sucre']
   ]},
-  { id: 8, title: 'Faire les courses', en: 'Shopping', level: 'A1', phrases: [
+  { id: 8, title: 'Faire les courses', tip: "After a negative, « un, une, du, des » become « de »: « J'ai du riz » → « Je n'ai pas de riz ».", en: 'Shopping', level: 'A1', phrases: [
     ['I am looking for a shirt', 'Je cherche une chemise'], ["It's too expensive", "C'est trop cher"],
     ['Do you have a smaller size?', 'Vous avez une taille plus petite ?|Avez-vous une taille plus petite ?'],
     ['Can I try it on?', "Je peux l'essayer ?|Puis-je l'essayer ?"], ["I'll take it", 'Je le prends|Je la prends'],
@@ -77,7 +77,7 @@ window.STAGES = [
     ['Can I have a receipt?', 'Je peux avoir un reçu ?|Je peux avoir le ticket ?'], ["That's all, thank you", "C'est tout, merci"],
     ["It's not expensive", "Ce n'est pas cher"]
   ]},
-  { id: 9, title: 'En ville', en: 'Getting around town', level: 'A1+', phrases: [
+  { id: 9, title: 'En ville', tip: "Directions to « vous » end in -ez: « tournez, allez, traversez ». To « tu »: « tourne, va, traverse ».", en: 'Getting around town', level: 'A1+', phrases: [
     ['Where is the station?', 'Où est la gare ?'], ['Go straight ahead', 'Allez tout droit|Va tout droit'],
     ['Turn left', 'Tournez à gauche|Tourne à gauche'], ['Turn right', 'Tournez à droite|Tourne à droite'],
     ["It's next to the bank", "C'est à côté de la banque"], ['Is it far from here?', "C'est loin d'ici ?|Est-ce que c'est loin d'ici ?"],
@@ -87,7 +87,7 @@ window.STAGES = [
     ['Can you show me on the map?', 'Pouvez-vous me montrer sur le plan ?|Vous pouvez me montrer sur la carte ?'],
     ['Cross the bridge', 'Traversez le pont|Traverse le pont'], ['Thank you for your help', 'Merci pour votre aide|Merci de votre aide']
   ]},
-  { id: 10, title: 'Voyager', en: 'Travel and hotels', level: 'A1+', phrases: [
+  { id: 10, title: 'Voyager', tip: "« à » + city (à Lyon), « en » + most countries ending in -e (en France), « au » + masculine countries (au Nigeria).", en: 'Travel and hotels', level: 'A1+', phrases: [
     ['A ticket to Lyon, please', "Un billet pour Lyon, s'il vous plaît"], ['A return ticket', 'Un aller-retour|Un billet aller-retour'],
     ['What time does the train leave?', 'À quelle heure part le train ?'], ['Which platform?', 'Quel quai ?|C’est quel quai ?'],
     ['I have a reservation', "J'ai une réservation"], ['For three nights', 'Pour trois nuits'],
@@ -98,7 +98,7 @@ window.STAGES = [
     ['I am on holiday', 'Je suis en vacances'], ['I am here for work', 'Je suis ici pour le travail|Je suis là pour le travail'],
     ['The room key, please', "La clé de la chambre, s'il vous plaît"]
   ]},
-  { id: 11, title: 'Au travail', en: 'At work', level: 'A2', phrases: [
+  { id: 11, title: 'Au travail', tip: "Use « dans » for a field (dans le pétrole), « pour » for a company (pour une entreprise) and « sur » for a platform (sur une plateforme).", en: 'At work', level: 'A2', phrases: [
     ['I work in oil and gas', 'Je travaille dans le pétrole et le gaz'], ['I work for a big company', 'Je travaille pour une grande entreprise'],
     ['I have a meeting at ten', "J'ai une réunion à dix heures"], ['My boss is very busy', 'Mon chef est très occupé|Mon patron est très occupé'],
     ['I work in an office', 'Je travaille dans un bureau'], ['I work on a platform at sea', 'Je travaille sur une plateforme en mer'],
@@ -109,7 +109,7 @@ window.STAGES = [
     ['My colleagues are nice', 'Mes collègues sont sympas|Mes collègues sont sympathiques'],
     ["I'm on leave next week", 'Je suis en congé la semaine prochaine'], ["Let's start the meeting", 'Commençons la réunion']
   ]},
-  { id: 12, title: 'Hier', en: 'Talking about the past', level: 'A2', phrases: [
+  { id: 12, title: 'Hier', tip: "Past tense = avoir + past participle: « j'ai mangé ». Verbs of movement like aller and arriver use être instead: « je suis allé(e) ».", en: 'Talking about the past', level: 'A2', phrases: [
     ['Yesterday I worked a lot', "Hier, j'ai beaucoup travaillé"], ['I ate rice', "J'ai mangé du riz"],
     ['I went to the market', 'Je suis allé au marché|Je suis allée au marché'], ['I watched a film', "J'ai regardé un film"],
     ['I slept well', "J'ai bien dormi"], ['I called my mother', "J'ai appelé ma mère"],
@@ -119,7 +119,7 @@ window.STAGES = [
     ['Last week I was in Lagos', "La semaine dernière, j'étais à Lagos"], ['I bought a phone', "J'ai acheté un téléphone"],
     ['I forgot my keys', "J'ai oublié mes clés"]
   ]},
-  { id: 13, title: 'Demain', en: 'Plans and the future', level: 'A2', phrases: [
+  { id: 13, title: 'Demain', tip: "Near future = aller + infinitive: « je vais manger » (I'm going to eat). Negative: « je ne vais pas sortir ».", en: 'Plans and the future', level: 'A2', phrases: [
     ['Tomorrow I am going to work', 'Demain, je vais travailler'], ['I am going to call you', "Je vais vous appeler|Je vais t'appeler"],
     ['We are going to eat together', 'Nous allons manger ensemble|On va manger ensemble'],
     ['What are you going to do this weekend?', "Qu'est-ce que vous allez faire ce week-end ?|Qu'est-ce que tu vas faire ce week-end ?"],
@@ -130,7 +130,7 @@ window.STAGES = [
     ['I hope you are well', 'J’espère que vous allez bien|J’espère que tu vas bien'],
     ["I'm going to finish soon", 'Je vais bientôt finir|Je vais finir bientôt'], ["Let's go!", 'On y va !']
   ]},
-  { id: 14, title: 'Mon avis', en: 'Opinions', level: 'A2', phrases: [
+  { id: 14, title: 'Mon avis', tip: "« parce que » + reason. Before a vowel it becomes « parce qu' »: « parce qu'elle est belle ».", en: 'Opinions', level: 'A2', phrases: [
     ["I think it's a good idea", "Je pense que c'est une bonne idée"], ['I agree', "Je suis d'accord"],
     ["I don't agree", "Je ne suis pas d'accord"], ["In my opinion, it's too expensive", "À mon avis, c'est trop cher"],
     ['I like this city because it is beautiful', "J'aime cette ville parce qu'elle est belle"], ['I prefer tea', 'Je préfère le thé'],
@@ -138,7 +138,7 @@ window.STAGES = [
     ["It's boring", "C'est ennuyeux"], ['What do you think?', "Qu'est-ce que vous en pensez ?|Qu'en pensez-vous ?|Qu'est-ce que tu en penses ?"],
     ["You're right", 'Vous avez raison|Tu as raison'], ['It depends', 'Ça dépend'], ["That's true", "C'est vrai"], ['Maybe', 'Peut-être']
   ]},
-  { id: 15, title: 'Problèmes', en: 'Health and problems', level: 'A2', phrases: [
+  { id: 15, title: 'Problèmes', tip: "« avoir mal à » + body part: « j'ai mal à la tête », « au ventre » (à + le = au), « aux dents » (à + les = aux).", en: 'Health and problems', level: 'A2', phrases: [
     ['I am sick', 'Je suis malade'], ['I have a headache', "J'ai mal à la tête"], ['My stomach hurts', "J'ai mal au ventre"],
     ['I need a doctor', "J'ai besoin d'un médecin"], ['Where is the hospital?', "Où est l'hôpital ?"], ['I have a fever', "J'ai de la fièvre"],
     ['Call an ambulance!', 'Appelez une ambulance !'], ['I lost my wallet', "J'ai perdu mon portefeuille"],
@@ -149,7 +149,7 @@ window.STAGES = [
     ['I am allergic to peanuts', 'Je suis allergique aux cacahuètes|Je suis allergique à l’arachide'],
     ['I would like to make a complaint', 'Je voudrais faire une réclamation']
   ]},
-  { id: 16, title: 'Au téléphone', en: 'On the phone', level: 'A2', phrases: [
+  { id: 16, title: 'Au téléphone', tip: "On the phone, answer with « Allô ? ». « C'est de la part de qui ? » means “Who's calling?”.", en: 'On the phone', level: 'A2', phrases: [
     ['Hello? (on the phone)', 'Allô ?'], ['Who is speaking?', "Qui est à l'appareil ?|C'est de la part de qui ?"],
     ['This is Ada speaking', "C'est Ada à l'appareil|Ici Ada"], ['I would like to speak to Mr Martin', 'Je voudrais parler à Monsieur Martin'],
     ['One moment, please', "Un instant, s'il vous plaît|Un moment, s'il vous plaît"], ['He is not available', "Il n'est pas disponible"],

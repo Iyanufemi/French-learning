@@ -52,7 +52,7 @@ window.App = (() => {
       if (!r.fr) throw new Error('empty result');
       const saved = Store.addPhrase({ en: text, fr: r.fr, say: r.say, notes: r.notes, words: r.words });
       saved.engine = r.engine;
-      Store.markActive(); refreshBadges(); renderHist();
+      Game.add(1, 'phrase'); refreshBadges(); renderHist();
       show(saved);
       $('status').textContent = 'Saved to your cards. Now tap “Say it in French”.';
       say(r.fr);
@@ -128,6 +128,7 @@ window.App = (() => {
   window.addEventListener('voiceschanged', fillVoices);
   function openSettings() {
     const s = S();
+    $('sPitch').value = String(s.pitch || 1); $('sGoal').value = String(Game.data().goal); $('sHearts').checked = s.hearts !== false; $('sSound').checked = s.sound !== false; $('sRemind').value = s.reminder || '20:00';
     $('sEngine').value = s.engine; $('sKey').value = s.key; $('sFormal').value = s.formal; $('sAccent').value = s.accent; $('sRate').value = String(s.rate);
     fillVoices(); $('backupBox').hidden = true; $('settings').hidden = false; Offline.renderPanel();
   }
@@ -136,10 +137,21 @@ window.App = (() => {
   $('settings').onclick = e => { if (e.target.id === 'settings') $('settings').hidden = true; };
   $('saveSettings').onclick = () => {
     Object.assign(S(), { engine: $('sEngine').value, key: $('sKey').value.trim(), formal: $('sFormal').value, accent: $('sAccent').value, voice: $('sVoice').value, rate: +$('sRate').value });
+    Object.assign(S(), { pitch: +$('sPitch').value, hearts: $('sHearts').checked, sound: $('sSound').checked, reminder: $('sRemind').value });
+    Game.data().goal = +$('sGoal').value; Game.refresh();
     Store.save(); $('settings').hidden = true; toast('Settings saved');
     if (!$('v-coach').hidden) Coach.render();
   };
-  $('testVoice').onclick = () => Speech.speak('Bonjour ! Je suis ravi de vous aider à apprendre le français.', { rate: +$('sRate').value, voice: $('sVoice').value });
+  $('testVoice').onclick = () => { const keep = S().pitch; S().pitch = +$('sPitch').value; Speech.speak('Bonjour ! Je suis ravi de vous aider à apprendre le français.', { rate: +$('sRate').value, voice: $('sVoice').value }).finally(() => S().pitch = keep); };
+  $('addCal').onclick = () => {
+    const t = $('sRemind').value || '20:00', [h, m] = t.split(':'), d = Store.today().replace(/-/g, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Parle//FR', 'BEGIN:VEVENT', 'UID:parle-daily@parle', 'DTSTAMP:' + d + 'T000000',
+      'DTSTART:' + d + 'T' + h + m + '00', 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Parle — French practice 🇫🇷', 'DESCRIPTION:Time for your French! https://iyanufemi.github.io/French-learning/',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Votre leçon de français vous attend !', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'parle-reminder.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    S().reminder = t; Store.save(); toast('Open the downloaded file to add the reminder to your calendar');
+  };
   $('exportData').onclick = async () => { const t = Store.exportText(); const box = $('backupBox'); box.hidden = false; box.value = t; box.select(); try { await navigator.clipboard.writeText(t); toast('Backup copied — paste it somewhere safe'); } catch (e) { toast('Select the text below and copy it'); } };
   $('importData').onclick = () => {
     const box = $('backupBox');
@@ -150,7 +162,8 @@ window.App = (() => {
 
   // ---------- Start ----------
   if (!Speech.canListen()) { $('status').textContent = 'Type your English, then tap Translate. (Voice works in Chrome, Edge and Safari.)'; }
-  renderHist(); refreshBadges(); go(location.hash.slice(1)); Offline.badge();
+  Game.applyFreezes(); renderHist(); refreshBadges(); Game.refresh(); go(location.hash.slice(1)); Offline.badge(); Game.nudge(); Game.checkBadges();
+  $('xpRing').onclick = () => App.go('path');
   window.addEventListener('online', () => { if (!$('v-coach').hidden) Coach.render(); if (!$('v-chat').hidden) Chat.render(); });
   window.addEventListener('offline', () => { if (!$('v-coach').hidden) Coach.render(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

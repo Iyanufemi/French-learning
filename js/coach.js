@@ -119,7 +119,7 @@ Reply ONLY with JSON: {"fr":"your reply in French","en":"English translation of 
       const api = c.messages.map(m => m.role === 'user' ? { role: 'user', content: m.text } : { role: 'assistant', content: JSON.stringify({ fr: m.fr, en: m.en, fix: m.fix }) });
       const out = Translate.parseJSON(await Translate.claude(SYSTEM(), api, 500));
       const m = { role: 'assistant', fr: String(out.fr || ''), en: String(out.en || ''), fix: String(out.fix || '') };
-      c.messages.push(m); Store.save(); Store.markActive(); App.refreshBadges();
+      c.messages.push(m); Store.save(); if (!hidden) Game.add(2, 'chat'); App.refreshBadges();
       drawChat(); App.say(m.fr);
     } catch (e) {
       c.messages.pop(); Store.save(); drawChat();
