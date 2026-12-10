@@ -23,6 +23,15 @@ Speak English, hear it in French, then practise saying it yourself.
 | Flashcards, progress, phrases of the day | Always offline | — |
 | Daily coach chat, pronunciation guides, word meanings for new phrases | Need internet (Claude) | — |
 
+## Learning path and chat
+- **16 stages** (A1 → A2), 15 phrases each, in `js/stages.js`. Each stage has a speaking, writing and listening test; pass all three at **80%** to open the next stage.
+- From stage 9, missing accents count in the writing test, and the speaking test shows only the English.
+- **Chat** unlocks in three levels: after stage 8 (level 1), 12 (level 2) and 16 (level 3).
+- With a Claude key and internet: free chat or role-play scenes with Claude. Without: a scripted partner that follows the scenes in `js/scenes.js` (works offline).
+
+## Roadmap / to review
+- Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).
+
 ## Translation engines (Settings ⚙)
 - **Free** — MyMemory, no sign-up. Plain translation only.
 - **Claude** — paste your own API key from console.anthropic.com for better translations, pronunciation guides, tips, word meanings and the daily coach. The key is stored only in your browser.
@@ -45,5 +54,9 @@ Voice input uses the browser's speech recognition: Chrome, Edge, Android and Saf
 | `js/cards.js` | Flashcards |
 | `js/coach.js` | Daily coach |
 | `js/progress.js` | Streak and stats |
+| `js/stages.js` | The 16 stages, pass mark and chat unlock points |
+| `js/scenes.js` | Conversation scenes for the scripted partner and role-plays |
+| `js/path.js` | Stage list, lessons and tests |
+| `js/chat.js` | French chat (Claude or scripted) |
 | `js/app.js` | Ties it all together |
 | `sw.js` | Offline support — bump `VERSION` after changing files |

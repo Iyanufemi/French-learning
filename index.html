@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <div class="wrap">
@@ -64,6 +64,23 @@
     </section>
   </section>
 
+  <!-- PATH -->
+  <section class="view" id="v-path" hidden>
+    <div class="panel">
+      <h2>Your path</h2>
+      <div id="pathArea"></div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="view" id="v-chat" hidden>
+    <div class="panel">
+      <h2>Chat en français</h2>
+      <p class="sub" id="chatSub"></p>
+      <div id="chatArea"></div>
+    </div>
+  </section>
+
   <!-- CARDS -->
   <section class="view" id="v-cards" hidden>
     <div class="panel">
@@ -96,9 +113,11 @@
 
 <nav class="tabs" aria-label="Sections">
   <button data-v="translate" aria-current="page"><span>🗣</span>Translate</button>
+  <button data-v="path"><span>🧭</span>Path</button>
   <button data-v="cards"><span>🃏</span>Cards <em id="dueBadge" hidden></em></button>
+  <button data-v="chat"><span>💬</span>Chat</button>
   <button data-v="coach"><span>☕</span>Coach</button>
-  <button data-v="progress"><span>📈</span>Progress</button>
+  <button data-v="progress"><span>📈</span>Stats</button>
 </nav>
 
 <!-- SETTINGS -->
@@ -153,14 +172,18 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/store.js?v=4"></script>
-<script src="js/speech.js?v=4"></script>
-<script src="js/translate.js?v=4"></script>
-<script src="js/offline.js?v=4"></script>
-<script src="js/practice.js?v=4"></script>
-<script src="js/cards.js?v=4"></script>
-<script src="js/coach.js?v=4"></script>
-<script src="js/progress.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/store.js?v=5"></script>
+<script src="js/speech.js?v=5"></script>
+<script src="js/translate.js?v=5"></script>
+<script src="js/offline.js?v=5"></script>
+<script src="js/practice.js?v=5"></script>
+<script src="js/cards.js?v=5"></script>
+<script src="js/coach.js?v=5"></script>
+<script src="js/progress.js?v=5"></script>
+<script src="js/stages.js?v=5"></script>
+<script src="js/scenes.js?v=5"></script>
+<script src="js/path.js?v=5"></script>
+<script src="js/chat.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

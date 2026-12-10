@@ -1,7 +1,10 @@
 // Parle — "repeat after me": listen to your French, compare it word by word, and score it.
 window.Practice = (() => {
-  const norm = w => w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const norm = w => w.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[’`]/g, "'").replace(/[^a-z0-9']/g, '').replace(/'/g, '');
+  // Keeps accents (é ≠ e): writing tests from STRICT_ACCENTS_FROM.
+  const normStrict = w => w.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFC')
+    .replace(/[’`]/g, "'").replace(/[^a-z0-9àâäçéèêëîïôöùûüÿ']/g, '').replace(/'/g, '');
 
   function lev(a, b) {
     const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
@@ -13,12 +16,14 @@ window.Practice = (() => {
     }
     return prev[n];
   }
-  const close = (a, b) => a === b || (Math.max(a.length, b.length) > 3 && 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.75);
+  const closeFuzzy = (a, b) => a === b || (Math.max(a.length, b.length) > 3 && 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.75);
 
   // Returns {score 0-100, marks:[{w, hit}]} for the target's words.
-  function compare(target, spoken) {
+  function compare(target, spoken, opts = {}) {
+    const N = opts.strict ? normStrict : norm;
+    const close = opts.exact ? ((a, b) => a === b) : closeFuzzy;
     const tw = target.split(/\s+/).filter(Boolean);
-    const tn = tw.map(norm), sn = spoken.split(/[\s']+/).map(norm).filter(Boolean);
+    const tn = tw.map(N), sn = spoken.replace(/[’`]/g, "'").split(/[\s']+/).map(N).filter(Boolean);
     // Spoken tokens split on apostrophes too ("l'eau" → "l","eau"), so also try joined pairs.
     const m = tn.length, n = sn.length;
     const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));

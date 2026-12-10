@@ -102,7 +102,7 @@ window.App = (() => {
   $('clear').onclick = () => { if ($('clear').dataset.sure) { Store.data.phrases = []; Store.save(); renderHist(); refreshBadges(); $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; toast('Phrases and cards cleared'); } else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to delete all cards'; setTimeout(() => { $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; }, 3000); } };
 
   // ---------- Tabs ----------
-  const views = { translate: null, cards: () => Cards.render(), coach: () => Coach.render(), progress: () => Progress.render() };
+  const views = { translate: null, path: () => Path.render(), cards: () => Cards.render(), chat: () => Chat.render(), coach: () => Coach.render(), progress: () => Progress.render() };
   function go(v) {
     if (!(v in views)) v = 'translate';
     document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
@@ -110,7 +110,7 @@ window.App = (() => {
     views[v] && views[v]();
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v === 'translate' ? '' : b.dataset.v; go(b.dataset.v); });
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.v === 'path') Path.reset(); location.hash = b.dataset.v === 'translate' ? '' : b.dataset.v; go(b.dataset.v); });
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
 
   function refreshBadges() {
@@ -151,9 +151,9 @@ window.App = (() => {
   // ---------- Start ----------
   if (!Speech.canListen()) { $('status').textContent = 'Type your English, then tap Translate. (Voice works in Chrome, Edge and Safari.)'; }
   renderHist(); refreshBadges(); go(location.hash.slice(1)); Offline.badge();
-  window.addEventListener('online', () => { if (!$('v-coach').hidden) Coach.render(); });
+  window.addEventListener('online', () => { if (!$('v-coach').hidden) Coach.render(); if (!$('v-chat').hidden) Chat.render(); });
   window.addEventListener('offline', () => { if (!$('v-coach').hidden) Coach.render(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  return { say, refreshBadges, renderHist, toast };
+  return { say, refreshBadges, renderHist, toast, go: v => { location.hash = v === 'translate' ? '' : v; go(v); } };
 })();
