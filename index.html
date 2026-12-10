@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="wrap">
@@ -21,6 +21,7 @@
     </div>
     <div class="topr">
       <span class="streak" id="netBadge" hidden>📴 Offline</span>
+      <button class="ring" id="xpRing" title="XP today" aria-label="XP today"><b>0</b></button>
       <span class="streak" id="streakBadge" title="Daily streak">🔥 0</span>
       <button class="iconbtn" id="openSettings" aria-label="Settings">⚙</button>
     </div>
@@ -106,7 +107,9 @@
       <div class="stats" id="stats"></div>
       <h3>Last 4 weeks</h3>
       <div class="cal" id="cal"></div>
-      <p class="sub">Each square is a day. Blue means you practised.</p>
+      <p class="sub">Each square is a day. Blue means you practised; ice means a streak freeze saved it.</p>
+      <h3>Badges</h3>
+      <div class="badges" id="badges"></div>
     </div>
   </section>
 </div>
@@ -149,9 +152,22 @@
     <label class="fld">French voice
       <select id="sVoice"></select>
     </label>
+    <label class="fld">Voice tone
+      <select id="sPitch"><option value="1">Natural</option><option value="1.25">Higher (more feminine)</option><option value="0.75">Deeper (more masculine)</option></select>
+      <small>For a real male or female voice on Android: phone Settings → Text-to-speech → Speech Services by Google ⚙ → Install voice data → French (France), then pick a voice.</small>
+    </label>
     <label class="fld">Speaking speed
       <select id="sRate"><option value="0.7">Slow</option><option value="0.85">A bit slow</option><option value="1">Normal</option></select>
     </label>
+    <label class="fld">Daily goal
+      <select id="sGoal"><option value="10">Casual — 10 XP a day</option><option value="20">Regular — 20 XP</option><option value="30">Serious — 30 XP</option><option value="50">Intense — 50 XP</option></select>
+    </label>
+    <label class="fld chk"><input type="checkbox" id="sHearts"> Hearts in lessons (5 lives; lose one per mistake)</label>
+    <label class="fld chk"><input type="checkbox" id="sSound"> Sound effects</label>
+    <div class="fld">Daily reminder
+      <div class="ctrl" style="margin-top:0"><input type="time" id="sRemind" style="max-width:140px"><button class="btn ghost" id="addCal" type="button">📅 Add to my calendar</button></div>
+      <small>Adds a daily event with an alert to your phone's calendar, so you get a reminder even when Parle is closed.</small>
+    </div>
     <div class="ctrl">
       <button class="btn" id="saveSettings">Save</button>
       <button class="btn ghost" id="closeSettings">Cancel</button>
@@ -172,18 +188,21 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/store.js?v=5"></script>
-<script src="js/speech.js?v=5"></script>
-<script src="js/translate.js?v=5"></script>
-<script src="js/offline.js?v=5"></script>
-<script src="js/practice.js?v=5"></script>
-<script src="js/cards.js?v=5"></script>
-<script src="js/coach.js?v=5"></script>
-<script src="js/progress.js?v=5"></script>
-<script src="js/stages.js?v=5"></script>
-<script src="js/scenes.js?v=5"></script>
-<script src="js/path.js?v=5"></script>
-<script src="js/chat.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/store.js?v=6"></script>
+<script src="js/speech.js?v=6"></script>
+<script src="js/translate.js?v=6"></script>
+<script src="js/offline.js?v=6"></script>
+<script src="js/practice.js?v=6"></script>
+<script src="js/cards.js?v=6"></script>
+<script src="js/coach.js?v=6"></script>
+<script src="js/progress.js?v=6"></script>
+<script src="js/stages.js?v=6"></script>
+<script src="js/scenes.js?v=6"></script>
+<script src="js/path.js?v=6"></script>
+<script src="js/chat.js?v=6"></script>
+<script src="js/game.js?v=6"></script>
+<script src="js/lesson.js?v=6"></script>
+<script src="js/stories.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

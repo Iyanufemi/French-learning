@@ -121,7 +121,7 @@ window.Chat = (() => {
   function send() {
     const box = document.getElementById('cIn2'); const t = box.value.trim();
     if (!t || !s) return; box.value = '';
-    s.msgs.push({ who: 'me', text: t }); drawLog(); Store.markActive(); App.refreshBadges();
+    s.msgs.push({ who: 'me', text: t }); drawLog(); Game.add(2, 'chat'); App.refreshBadges();
     if (s.mode === 'script') scriptReply(t); else claudeTurn(t, false);
   }
 
@@ -139,7 +139,7 @@ window.Chat = (() => {
     setTimeout(() => {
       const nx = s.scene.steps[s.step];
       if (nx) botSay((/^(très bien|d'accord|super|parfait|merci)/i.test(nx.bot) ? '' : ack + ' ') + nx.bot, nx.en);
-      else { botSay(s.scene.end[0], s.scene.end[1]); addNote(`🎉 Scene finished! You answered ${s.solo} of ${s.scene.steps.length} without help.`); }
+      else { Game.add(5, 'scene'); Game.sound.done(); Game.confetti(); botSay(s.scene.end[0], s.scene.end[1]); addNote(`🎉 Scene finished! You answered ${s.solo} of ${s.scene.steps.length} without help.`); }
     }, 500);
   }
 

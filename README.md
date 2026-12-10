@@ -29,7 +29,17 @@ Speak English, hear it in French, then practise saying it yourself.
 - **Chat** unlocks in three levels: after stage 8 (level 1), 12 (level 2) and 16 (level 3).
 - With a Claude key and internet: free chat or role-play scenes with Claude. Without: a scripted partner that follows the scenes in `js/scenes.js` (works offline).
 
+## Daily habit & game features
+- **XP and daily goal** (10/20/30/50 XP) with a ring in the header; **3 daily quests**; **streak freeze** (one free each week, keep up to 2, used automatically).
+- **Lessons**: 3 per stage (5 phrases each): new phrases, word tiles, match pairs, fill the gap, hear-and-type, listen-and-pick, speak, translate. The stage tests open after the 3 lessons. Finished phrases go into your flashcards.
+- **Hearts** (5 per lesson, can be switched off), **Fix my mistakes** review, **Explain my answer** (Claude key), **grammar tip** per stage.
+- **Badges**, sounds, confetti, and **8 stories** about Ada (one after every second stage) with comprehension questions.
+- **Daily reminder**: Settings → Add to my calendar (an .ics daily event with an alert), plus an in-app nudge.
+- **Voice tone**: Natural / Higher / Deeper; real male/female voices come from your phone's text-to-speech settings.
+- Everything works offline except Explain my answer and the Claude chat.
+
 ## Roadmap / to review
+- Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).
 
 ## Translation engines (Settings ⚙)
@@ -58,5 +68,8 @@ Voice input uses the browser's speech recognition: Chrome, Edge, Android and Saf
 | `js/scenes.js` | Conversation scenes for the scripted partner and role-plays |
 | `js/path.js` | Stage list, lessons and tests |
 | `js/chat.js` | French chat (Claude or scripted) |
+| `js/game.js` | XP, goal, quests, streak freeze, badges, sounds, confetti |
+| `js/lesson.js` | Lessons, exercises, hearts, mistakes review |
+| `js/stories.js` | The 8 stories and the story player |
 | `js/app.js` | Ties it all together |
 | `sw.js` | Offline support — bump `VERSION` after changing files |

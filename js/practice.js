@@ -78,6 +78,7 @@ window.Practice = (() => {
         if (!heard) { if (!/needs internet|blocked/.test(scoreEl.textContent)) scoreEl.textContent = "I didn't catch anything. Tap and try again."; return; }
         const res = compare(target, heard);
         render(scoreEl, res, heard);
+        if (res.score >= 60 && window.Game) Game.add(1, 'speak');
         onScore && onScore(res.score);
       }
     });
