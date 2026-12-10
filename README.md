@@ -69,6 +69,8 @@ Imparfait, telling stories, comparing, the conditional, y/en, qui/que/où/dont, 
 - **Upload a voice note** (Translate): .opus/.ogg (WhatsApp), .m4a, .mp3, .wav — read on the phone with Whisper (offline once downloaded), then translated. Up to 15 minutes.
 - **Share to Parle**: when Parle is installed, share a voice note from WhatsApp or Files straight to it (`share_target` in `manifest.json`, handled in `sw.js`).
 - **Conversation mode** (Talk → Conversation): an English speaker and a French speaker take turns; each hears the other in their own language. Face-to-face turns the French half upside down. French → English works free, with Claude, or offline (OPUS-MT fr→en, ≈107 MB, Settings → Offline mode).
+- **Opening screen**: Ada greets you by your phone's clock — « Bonjour ! » until about 6 pm, « Bonsoir ! » after, with a one-line note (and « bonne nuit » late at night) — then fades into the app (inline in `index.html`).
+- **iPhone splash images**: 12 sizes in `icons/splash/`, linked as `apple-touch-startup-image`.
 - **App icon and splash**: PNG icons in `icons/` (any + maskable), Apple touch icon; Android builds the splash screen from the icon and the blue background.
 
 ## Read aloud (`js/readaloud.js`)

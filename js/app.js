@@ -247,6 +247,7 @@ window.App = (() => {
   Game.applyFreezes(); renderHist(); refreshBadges(); Game.refresh(); go(location.hash.slice(1)); Offline.badge(); Game.nudge(); Game.checkBadges();
   $('xpRing').onclick = () => { Path.reset(); App.go('path'); };
   Welcome.maybeShow();
+  if (window.__splashDone) window.__splashDone();
   window.addEventListener('online', () => { if (!$('v-talk').hidden) renderTalk(); });
   window.addEventListener('offline', () => { if (!$('v-talk').hidden) renderTalk(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
