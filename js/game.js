@@ -93,7 +93,7 @@ window.Game = (() => {
   ];
   function checkBadges() {
     const g = G(); const fresh = [];
-    for (const [id, icon, name, desc, test] of BADGES) if (!g.badges[id]) { try { if (test(g)) { g.badges[id] = today(); fresh.push(icon + ' ' + name); } } catch (e) {} }
+    for (const [id, icon, name, desc, test] of BADGES) if (!g.badges[id]) { try { if (test(g)) { g.badges[id] = today(); fresh.push(name); } } catch (e) {} }
     if (fresh.length) { Store.save(); setTimeout(() => { App.toast('New badge: ' + fresh.join(', ')); sound.done(); }, 600); }
   }
 

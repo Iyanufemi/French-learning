@@ -7,10 +7,15 @@
 <title>Parle — learn French by speaking</title>
 <meta name="description" content="Speak English, hear it in French, then practise saying it yourself. Flashcards, a daily coach and streaks.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Parle">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=11">
+<link rel="stylesheet" href="css/style.css?v=12">
 </head>
 <body>
 <header class="top">
@@ -44,10 +49,14 @@
     <div class="seg" role="tablist" id="talkSeg">
       <button role="tab" data-talk="chat" aria-selected="true">Chat</button>
       <button role="tab" data-talk="coach" aria-selected="false">Daily coach</button>
+      <button role="tab" data-talk="converse" aria-selected="false">Conversation</button>
     </div>
     <div id="talkChat">
       <p class="sub" id="chatSub"></p>
       <div id="chatArea"></div>
+    </div>
+    <div id="talkConverse" hidden>
+      <div id="converseArea"></div>
     </div>
     <div id="talkCoach" hidden>
       <p class="sub" id="coachSub"></p>
@@ -87,6 +96,7 @@
           <div class="status" id="status">Tap the red mic and speak in English.</div>
           <button class="btn" id="go">Translate</button>
         </div>
+        <label class="upload" id="upLabel"><input type="file" id="upFile" accept="audio/*,.opus,.ogg,.m4a,.mp3,.wav,.aac,.webm" hidden><span data-icon="upload"></span><b>Upload a voice note</b><small>WhatsApp .opus, .m4a, .mp3 or .wav — read on your phone, works offline</small></label>
       </section>
       <div class="perf" aria-hidden="true"></div>
       <section class="foil" aria-live="polite">
@@ -197,30 +207,31 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/icons.js?v=11"></script>
-<script src="js/store.js?v=11"></script>
-<script src="js/speech.js?v=11"></script>
-<script src="js/translate.js?v=11"></script>
-<script src="js/offline.js?v=11"></script>
-<script src="js/practice.js?v=11"></script>
-<script src="js/cards.js?v=11"></script>
-<script src="js/coach.js?v=11"></script>
-<script src="js/progress.js?v=11"></script>
-<script src="js/stages.js?v=11"></script>
-<script src="js/scenes.js?v=11"></script>
-<script src="js/path.js?v=11"></script>
-<script src="js/chat.js?v=11"></script>
-<script src="js/game.js?v=11"></script>
-<script src="js/lesson.js?v=11"></script>
-<script src="js/stories.js?v=11"></script>
-<script src="js/numbers.js?v=11"></script>
-<script src="js/basics.js?v=11"></script>
-<script src="js/verbs.js?v=11"></script>
-<script src="js/drill.js?v=11"></script>
-<script src="js/grammar.js?v=11"></script>
-<script src="js/patterns.js?v=11"></script>
-<script src="js/placement.js?v=11"></script>
-<script src="js/welcome.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/icons.js?v=12"></script>
+<script src="js/store.js?v=12"></script>
+<script src="js/speech.js?v=12"></script>
+<script src="js/translate.js?v=12"></script>
+<script src="js/offline.js?v=12"></script>
+<script src="js/practice.js?v=12"></script>
+<script src="js/cards.js?v=12"></script>
+<script src="js/coach.js?v=12"></script>
+<script src="js/progress.js?v=12"></script>
+<script src="js/stages.js?v=12"></script>
+<script src="js/scenes.js?v=12"></script>
+<script src="js/path.js?v=12"></script>
+<script src="js/chat.js?v=12"></script>
+<script src="js/game.js?v=12"></script>
+<script src="js/lesson.js?v=12"></script>
+<script src="js/stories.js?v=12"></script>
+<script src="js/numbers.js?v=12"></script>
+<script src="js/basics.js?v=12"></script>
+<script src="js/verbs.js?v=12"></script>
+<script src="js/drill.js?v=12"></script>
+<script src="js/grammar.js?v=12"></script>
+<script src="js/patterns.js?v=12"></script>
+<script src="js/placement.js?v=12"></script>
+<script src="js/converse.js?v=12"></script>
+<script src="js/welcome.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
 </body>
 </html>

@@ -65,6 +65,12 @@ Every stage starts with a **How it works** lesson: the rule behind the stage, th
 ## Stages 17–24 (A2+ → B1)
 Imparfait, telling stories, comparing, the conditional, y/en, qui/que/où/dont, the subjunctive, meetings. **Chat level 4** opens after stage 24, with 3 new scenes (project meeting, childhood memory, complaint). Two new stories after stages 20 and 24.
 
+## Voice notes, conversations, install
+- **Upload a voice note** (Translate): .opus/.ogg (WhatsApp), .m4a, .mp3, .wav — read on the phone with Whisper (offline once downloaded), then translated. Up to 15 minutes.
+- **Share to Parle**: when Parle is installed, share a voice note from WhatsApp or Files straight to it (`share_target` in `manifest.json`, handled in `sw.js`).
+- **Conversation mode** (Talk → Conversation): an English speaker and a French speaker take turns; each hears the other in their own language. Face-to-face turns the French half upside down. French → English works free, with Claude, or offline (OPUS-MT fr→en, ≈107 MB, Settings → Offline mode).
+- **App icon and splash**: PNG icons in `icons/` (any + maskable), Apple touch icon; Android builds the splash screen from the icon and the blue background.
+
 ## Roadmap / to review
 - Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).

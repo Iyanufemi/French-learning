@@ -6,9 +6,9 @@ window.Path = (() => {
   const P = () => (Store.data.path ||= { res: {} });
   const res = id => P().res[id] || {};
   const TESTS = [
-    { key: 'speak', icon: '🗣', name: 'Speaking test', how: 'Say 10 phrases aloud.' },
-    { key: 'write', icon: '✍️', name: 'Writing test', how: 'Type 10 sentences in French.' },
-    { key: 'listen', icon: '👂', name: 'Listening test', how: 'Hear 10 phrases and pick the meaning.' }
+    { key: 'speak', icon: Icon.mic({ size: 22 }), name: 'Speaking test', how: 'Say 10 phrases aloud.' },
+    { key: 'write', icon: Icon.pen({ size: 22 }), name: 'Writing test', how: 'Type 10 sentences in French.' },
+    { key: 'listen', icon: Icon.ear({ size: 22 }), name: 'Listening test', how: 'Hear 10 phrases and pick the meaning.' }
   ];
   const passed = id => TESTS.every(t => (res(id)[t.key] || 0) >= PASS_MARK);
   const unlocked = id => id === 1 || passed(id - 1);
@@ -19,7 +19,7 @@ window.Path = (() => {
   let view = { name: 'list' }, test = null;
   const area = () => document.getElementById('pathArea');
 
-  function setFocus() { document.body.classList.toggle('focus', ['lesson', 'story', 'test'].includes(view.name)); }
+  function setFocus() { document.body.classList.toggle('focus', ['lesson', 'story', 'test'].includes(view.name)); document.body.classList.toggle('path-sub', view.name !== 'list'); }
   function render() {
     setFocus();
     if (view.name === 'lesson' || view.name === 'story' || view.name === 'basics') return; // the lesson or story is drawing itself
@@ -140,9 +140,9 @@ window.Path = (() => {
       ${s.tip ? `<div class="tip">💡 ${esc(s.tip)}</div>` : ''}
       ${Patterns.has(id) ? `<button class="pattern ${Patterns.done(id) ? 'pass' : ''}" id="ptOpen"><span>${Patterns.done(id) ? Icon.check({ size: 22 }) : '⚙︎'}</span><div><b>How it works: ${esc(Patterns.title(id))}</b><small>${Patterns.done(id) ? 'Done — practise again any time' : 'Start here: the rule behind this stage, then 8 quick drills'}</small></div></button>` : ''}
       <h3>Lessons</h3><div class="lessons">${[0, 1, 2].map(li => { const d = (((Store.data.path.lessons || {})[id]) || [])[li]; const openL = li === 0 || (((Store.data.path.lessons || {})[id]) || [])[li - 1] || d;
-        return `<button class="lcard ${d ? 'pass' : ''}" data-l="${li}" ${openL ? '' : 'disabled'}><span>${d ? '✓' : openL ? li + 1 : '🔒'}</span><b>Lesson ${li + 1}</b><small>${s.phrases.slice(li * 5, li * 5 + 5).length} phrases · ~5 min</small></button>`; }).join('')}</div>
+        return `<button class="lcard ${d ? 'pass' : ''}" data-l="${li}" ${openL ? '' : 'disabled'}><span>${d ? Icon.check({ size: 18 }) : openL ? li + 1 : Icon.lock({ size: 16 })}</span><b>Lesson ${li + 1}</b><small>${s.phrases.slice(li * 5, li * 5 + 5).length} phrases · ~5 min</small></button>`; }).join('')}</div>
       <h3>Tests</h3>${testsOpen ? '' : `<p class="sub">Finish the ${Lesson.PER_STAGE} lessons to open the tests.</p>`}
-      <div class="tests">${TESTS.map(t => `<button class="tcard ${(r[t.key] || 0) >= PASS_MARK ? 'pass' : ''}" data-t="${t.key}" ${testsOpen ? '' : 'disabled'}><span>${testsOpen ? t.icon : '🔒'}</span><b>${t.name}</b><small>${r[t.key] != null ? 'Best: ' + r[t.key] + '%' : t.how}</small></button>`).join('')}</div>
+      <div class="tests">${TESTS.map(t => `<button class="tcard ${(r[t.key] || 0) >= PASS_MARK ? 'pass' : ''}" data-t="${t.key}" ${testsOpen ? '' : 'disabled'}><span>${testsOpen ? t.icon : Icon.lock({ size: 20 })}</span><b>${t.name}</b><small>${r[t.key] != null ? 'Best: ' + r[t.key] + '%' : t.how}</small></button>`).join('')}</div>
       <h3>Learn</h3><p class="sub">Listen, then say each phrase yourself. Tap ＋ Cards to review them as flashcards.</p>
       <ul class="learn">${s.phrases.map((p, k) => `<li><div><span class="le">${esc(p[0])}</span><b>${esc(main(p[1]))}</b>${alts(p[1]).length > 1 ? `<small>Also: ${alts(p[1]).slice(1).map(esc).join(' · ')}</small>` : ''}</div>
         <div class="lbtn"><button class="btn ghost" data-h="${k}" aria-label="Hear">▶</button><button class="btn ghost" data-p="${k}" aria-label="Practise saying it">🎙</button></div><div class="score" id="lsc${k}" hidden></div></li>`).join('')}</ul>
@@ -291,7 +291,7 @@ window.Path = (() => {
     const newChat = CHAT_LEVELS.filter(c => chatUnlocked(c.level)).length > chatsBefore ? CHAT_LEVELS.find(c => c.after === id) : null;
     const left = TESTS.filter(x => (r[x.key] || 0) < PASS_MARK).map(x => x.name.toLowerCase());
     area().innerHTML = `<div class="done">
-      <div class="big">${nowPassed ? '🏅' : ok ? '✅' : '💪'}</div>
+      <div class="done-ada">${Icon.ada(110, ok ? 'happy' : 'calm', ok ? '#16a35f' : '#2340c8')}</div>
       <h3>${t.name}: ${avg}%</h3>
       <p>${ok ? `Passed! (needed ${PASS_MARK}%)` : `You need ${PASS_MARK}% to pass. Have another go — your best score is kept.`}</p>
       ${nowPassed ? `<p><b>Stage ${id} complete!</b> ${id < STAGES.length ? `Stage ${id + 1} — ${esc(STAGES[id].title)} — is now open.` : 'You have finished the whole path. Bravo !'}</p>` : ''}
