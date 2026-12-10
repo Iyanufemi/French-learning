@@ -51,6 +51,20 @@ Speak English, hear it in French, then practise saying it yourself.
 - **Sounds**: 24 letter-group rules (ou, oi, nasals, ch, gn, silent endings, liaison…), a *Break down a word* tool and a *Build the word* game.
 - **Numbers**: 0–100 grid, 12 rules for building bigger numbers, a *Number builder* (any number up to 999 999 999 999, years, prices with a comma, phone numbers in pairs) with a step-by-step breakdown, and a listen-and-type game. Logic in `js/numbers.js`.
 
+## How French works (Learn → How it works, or Practice)
+- **Gender guesser**: 35 ending rules (‑tion, ‑té, ‑ment, ‑age…) with exceptions, a guesser and a le/la quiz.
+- **Verb machine** (`js/verbs.js`): 41 verbs × 8 tenses built as stem + ending, with the forms that *sound the same* highlighted. Checked against 51 reference forms.
+- **Word-order builder**: subject, verb, tense, object, adjective, pronoun and negative — shows where each piece goes and why (je ne le vois pas, je l'ai vue).
+- **Cognate converter**: 25 English→French ending rules and 20 false friends, with a quiz.
+- **Past-tense timeline**: imparfait (background) vs passé composé (events) in a story you complete.
+- **Spoken French**: written vs spoken register and the three ways to ask a question.
+
+## Pattern lessons (`js/patterns.js`)
+Every stage starts with a **How it works** lesson: the rule behind the stage, then 8 drills generated from it (new sentences every time).
+
+## Stages 17–24 (A2+ → B1)
+Imparfait, telling stories, comparing, the conditional, y/en, qui/que/où/dont, the subjunctive, meetings. **Chat level 4** opens after stage 24, with 3 new scenes (project meeting, childhood memory, complaint). Two new stories after stages 20 and 24.
+
 ## Roadmap / to review
 - Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).

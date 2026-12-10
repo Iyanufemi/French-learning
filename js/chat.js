@@ -4,7 +4,7 @@
 window.Chat = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const area = () => document.getElementById('chatArea');
-  const RATE = { 1: 0.75, 2: 0.9, 3: 1 };
+  const RATE = { 1: 0.75, 2: 0.9, 3: 1, 4: 1 };
   const ACKS = ['Très bien !', "D'accord !", 'Super !', 'Parfait !', 'Ah, intéressant !', 'Merci !'];
   const ENGLISH = ['the', 'is', 'i', 'you', 'my', 'and', 'what', 'yes', 'please', 'have', 'want', 'would', 'like', 'am', 'are', 'it', 'to', 'of', 'thank', 'thanks', 'name'];
   let s = null; // current session {level, mode:'claude'|'script', scene, step, misses, solo, msgs:[]}
@@ -148,7 +148,8 @@ window.Chat = (() => {
     const lvl = {
       1: 'Use ONLY very simple A1 French: present tense, sentences under 10 words, everyday words about greetings, yourself, numbers, family, daily routine, time, food and shopping.',
       2: 'Use simple A2 French: present, passé composé and futur proche; topics such as town, travel, work, the past and plans. Sentences under 15 words.',
-      3: 'Use natural but clear A2–B1 French at normal speed; opinions, health, problems, phone calls and work. You may use more varied vocabulary.'
+      3: 'Use natural but clear A2–B1 French at normal speed; opinions, health, problems, phone calls and work. You may use more varied vocabulary.',
+      4: 'Use natural B1 French: all tenses including imparfait, conditional and subjunctive, pronouns y/en, relative clauses, linking words. Professional topics are welcome (meetings, projects, negotiations), as are stories and debates.'
     }[s.level];
     const role = s.scene ? `Role-play: you are ${s.scene.role}. The scene is "${s.scene.title}" (${s.scene.en}). Stay in character and keep the scene moving.` : 'Have a friendly free conversation. Choose an easy everyday topic and follow the student’s interests.';
     return `You are a French conversation partner for an English-speaking geoscientist from Nigeria who is learning French. ${role}

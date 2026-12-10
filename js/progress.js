@@ -15,7 +15,7 @@ window.Progress = (() => {
       [Store.streak(), 'day streak 🔥'], [bestStreak(), 'best streak'],
       [ph.length, 'phrases saved'], [learned, 'phrases learned'],
       [avg === null ? '—' : avg + '%', 'avg. speaking score (last 20)'], [Object.keys(d.days).filter(k => !d.days[k].freeze).length, 'days practised'], [Game.data().total, 'total XP ⚡'], [Game.data().freezes, 'streak freezes ❄'],
-      [STAGES.filter(s => Path.passed(s.id)).length + ' / ' + STAGES.length, 'path stages passed'], [CHAT_LEVELS.filter(c => Path.chatUnlocked(c.level)).length + ' / 3', 'chat levels open']
+      [STAGES.filter(s => Path.passed(s.id)).length + ' / ' + STAGES.length, 'path stages passed'], [CHAT_LEVELS.filter(c => Path.chatUnlocked(c.level)).length + ' / ' + CHAT_LEVELS.length, 'chat levels open']
     ];
     document.getElementById('stats').innerHTML = stats.map(s => `<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join('');
     // Calendar: 4 weeks ending this week, Monday first.

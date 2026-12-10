@@ -137,9 +137,11 @@ window.App = (() => {
     const nm = Lesson.mistakes();
     $('practiceTop').innerHTML = `<div class="prow">
       <button class="pcard ${nm ? 'warn' : ''}" id="pFix"><span>${Icon.fix({ size: 26 })}</span><b>Fix my mistakes</b><small>${nm ? nm + ' to practise · +2 XP each' : 'Nothing to fix — bravo!'}</small></button>
-      <button class="pcard" id="pBasics"><span class="aa">Aa</span><b>Basics</b><small>Alphabet, sounds and numbers</small></button></div>`;
+      <button class="pcard" id="pBasics"><span class="aa">Aa</span><b>Basics</b><small>Alphabet, sounds and numbers</small></button>
+      <button class="pcard" id="pGram" style="grid-column:1/-1"><span class="aa">⚙︎</span><b>How French works</b><small>Gender, verb machine, word order, cognates, past tenses, spoken French</small></button></div>`;
     $('pFix').onclick = () => { if (!nm) { toast('No mistakes to fix right now.'); return; } setHash('path'); go('path'); Path.openMistakes(); };
     $('pBasics').onclick = () => { setHash('path'); go('path'); Path.openBasics('abc'); };
+    $('pGram').onclick = () => { setHash('path'); go('path'); Path.openGrammar('gender'); };
     Cards.render();
   }
   function renderTalk() {

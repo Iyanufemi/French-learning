@@ -114,6 +114,34 @@ window.STORIES = [
     ["What's wrong with Ada?", ['A stomach ache', 'A fever and a headache', 'A broken phone'], 1],
     ['When is the appointment?', ['3 pm', '10 am', '5 pm'], 0],
     ['What will Ada do tomorrow?', ['Go to the office', 'Work from home', 'Travel to Lyon'], 1]
+  ]},
+  { id: 's9', after: 20, icon: '🤔', title: 'La décision', en: 'The decision', lines: [
+    ['', 'Ada reçoit une offre de travail au Canada.', 'Ada receives a job offer in Canada.'],
+    ['Ada', "Si j'acceptais, nous devrions déménager.", 'If I accepted, we would have to move.'],
+    ['Tunde', 'Ce serait une belle aventure pour les enfants.', 'It would be a great adventure for the children.'],
+    ['Ada', 'Oui, mais ma mère serait seule à Lagos.', 'Yes, but my mother would be alone in Lagos.'],
+    ['Tunde', 'Elle pourrait venir avec nous !', 'She could come with us!'],
+    ['Ada', "Tu crois qu'elle aimerait l'hiver canadien ?", 'Do you think she would like the Canadian winter?'],
+    ['Tunde', "Elle détesterait le froid, c'est sûr !", "She would hate the cold, that's for sure!"],
+    ['', 'Ils rient. Ada va réfléchir encore une semaine.', 'They laugh. Ada is going to think about it for another week.']
+  ], questions: [
+    ['Where is the job offer?', ['Canada', 'France', 'Nigeria'], 0],
+    ['Who would be alone in Lagos?', ['Tunde', "Ada's mother", 'Marc'], 1],
+    ['What would the mother hate?', ['The food', 'The cold', 'The plane'], 1]
+  ]},
+  { id: 's10', after: 24, icon: '📊', title: 'La présentation', en: 'The presentation', lines: [
+    ['', "Aujourd'hui, Ada présente son étude à la direction.", 'Today, Ada presents her study to management.'],
+    ['Ada', 'Selon nos données, le nouveau champ est très prometteur.', 'According to our data, the new field is very promising.'],
+    ['Directrice', 'Quels sont les risques ?', 'What are the risks?'],
+    ['Ada', "D'une part, le forage serait coûteux. D'autre part, le réservoir est de très bonne qualité.", 'On the one hand, drilling would be expensive. On the other hand, the reservoir is of very good quality.'],
+    ['Directrice', 'Il faut que nous soyons prudents. Combien de temps faudrait-il ?', 'We need to be careful. How long would it take?'],
+    ['Ada', 'Environ deux ans avant le premier pétrole.', 'About two years before first oil.'],
+    ['Directrice', "Très bien. C'est la présentation la plus claire que j'aie vue cette année.", "Very good. It's the clearest presentation I've seen this year."],
+    ['', 'Après la réunion, Marc lui dit : « Bravo, Ada ! Tu parles comme une vraie Parisienne ! »', 'After the meeting, Marc tells her: “Well done, Ada! You talk like a real Parisian!”']
+  ], questions: [
+    ['Who does Ada present to?', ['Her family', 'Management', 'Students'], 1],
+    ['How long before first oil?', ['About two years', 'Two months', 'Ten years'], 0],
+    ['What does Marc say?', ['She talks like a real Parisian', 'She should go home', 'The data is wrong'], 0]
   ]}
 ];
 
@@ -121,7 +149,7 @@ window.Stories = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = () => ((Store.data.path ||= { res: {} }).stories ||= {});
   const open = st => window.Path && Path.passed(st.after);
-  const PITCH = { '': 1, Ada: 1.15, Marc: 0.85, Chef: 0.8, Vendeur: 0.9, Agent: 1, 'Réceptionniste': 1.1, 'Secrétaire': 1.2 };
+  const PITCH = { '': 1, Ada: 1.15, Marc: 0.85, Chef: 0.8, Tunde: 0.8, Directrice: 1.05, Vendeur: 0.9, Agent: 1, 'Réceptionniste': 1.1, 'Secrétaire': 1.2 };
 
   function play(id, box, exit) {
     const st = STORIES.find(x => x.id === id);
