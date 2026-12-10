@@ -19,7 +19,9 @@ window.Path = (() => {
   let view = { name: 'list' }, test = null;
   const area = () => document.getElementById('pathArea');
 
+  function setFocus() { document.body.classList.toggle('focus', ['lesson', 'story', 'test'].includes(view.name)); }
   function render() {
+    setFocus();
     if (view.name === 'lesson' || view.name === 'story' || view.name === 'basics') return; // the lesson or story is drawing itself
     if (view.name === 'stage') return renderStage(view.id);
     if (view.name === 'test' && test) return renderTest();
@@ -27,43 +29,86 @@ window.Path = (() => {
   }
 
   // ---------- Stage list ----------
+  // What should the learner do next? → {stage, label, kind:'lesson'|'test'|'review', li, test}
+  function nextStep() {
+    const cur = currentStage(), s = STAGES.find(x => x.id === cur);
+    if (passed(STAGES.length)) return { stage: s, kind: 'review', label: 'Review your mistakes and cards' };
+    const ld = ((Store.data.path.lessons || {})[cur]) || [];
+    for (let li = 0; li < Lesson.PER_STAGE; li++) if (!ld[li]) return { stage: s, kind: 'lesson', li, label: `Lesson ${li + 1} of ${Lesson.PER_STAGE}` };
+    const t = TESTS.find(t => (res(cur)[t.key] || 0) < PASS_MARK);
+    return { stage: s, kind: 'test', test: t.key, label: t.name };
+  }
+  function openLesson(id, li) { view = { name: 'lesson' }; setFocus(); Lesson.start(id, li, area(), () => { view = { name: 'stage', id }; render(); }); window.scrollTo(0, 0); }
+  function openMistakes() { view = { name: 'lesson' }; setFocus(); Lesson.startMistakes(area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
+  function openBasics(tab) { view = { name: 'basics' }; setFocus(); Basics.open(tab, area(), () => { view = { name: 'list' }; render(); }); }
+  function openStory(id) { view = { name: 'story' }; setFocus(); Stories.play(id, area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
+
+  // ---------- Home: Continue card + winding path ----------
   function renderList() {
     const done = STAGES.filter(s => passed(s.id)).length, cur = currentStage();
     const g = Game.data(), xpToday = g.xp[Store.today()] || 0, qs = Game.quests(), nm = Lesson.mistakes();
-    let html = `<div class="today"><div class="ring big" style="--p:${Math.round(Math.min(1, xpToday / g.goal) * 360)}deg"><b>${xpToday}</b><small>/${g.goal} XP</small></div>
-      <div class="tq2"><b>Today's quests</b><ul class="quests">${qs.map(q => `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${esc(q.label)}</span><i style="--w:${Math.round(q.n / q.target * 100)}%">${q.n}/${q.target}</i></li>`).join('')}</ul>
-      <small class="sub">❄ ${g.freezes} streak freeze${g.freezes === 1 ? '' : 's'} saved · 🔥 ${Store.streak()}-day streak</small></div></div>
-      <div class="basics"><b>Basics</b><div>${[['abc', 'Aa', 'Alphabet'], ['sounds', 'ou', 'Sounds'], ['num', '1 2 3', 'Numbers']].map(b => `<button data-basic="${b[0]}"><span>${b[1]}</span>${b[2]}</button>`).join('')}</div></div>
-      ${nm ? `<button class="scene fixbtn" id="fixM"><b>🩹 Fix my mistakes (${nm})</b><small>Practise the phrases you got wrong. +2 XP each.</small></button>` : ''}
-      <div class="pathtop"><div><b>${done}</b> of ${STAGES.length} stages passed</div><div class="bar"><i style="width:${Math.round(done / STAGES.length * 100)}%"></i></div>
-      <p class="sub">Pass the speaking, writing and listening tests (${PASS_MARK}% each) to open the next stage. The French chat opens in three levels along the way.</p></div><ol class="stages">`;
+    const nx = nextStep(), qDone = qs.filter(q => q.done).length, toGoal = Math.max(0, g.goal - xpToday);
+    let html = `<div class="cont">
+        <div class="cont-top"><span class="eyebrow">Stage ${nx.stage.id} · ${esc(nx.stage.title)}</span><span class="sub" style="margin:0">${esc(nx.label)}</span></div>
+        <h2>${esc(nx.stage.en)}</h2>
+        <button class="btn big red cont-go" id="goNext">${nx.kind === 'review' ? 'Review' : nx.kind === 'test' ? 'Take the test' : 'Continue'} ${Icon.arrow({ size: 20 })}</button>
+        <div class="chips2"><span>${qDone} of ${qs.length} quests done</span><span class="${toGoal ? '' : 'ok'}">${toGoal ? toGoal + ' XP to your goal' : 'Daily goal reached'}</span>${g.freezes ? `<span>${g.freezes} streak freeze${g.freezes > 1 ? 's' : ''}</span>` : ''}</div>
+      </div>
+      <details class="quests-box"><summary>Today's quests <b>${qDone}/${qs.length}</b></summary><ul class="quests">${qs.map(q => `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✓' : '○'} ${esc(q.label)}</span><i style="--w:${Math.round(q.n / q.target * 100)}%">${q.n}/${q.target}</i></li>`).join('')}</ul></details>
+      <div class="quick">
+        <button data-basic="abc"><span class="aa">Aa</span>Alphabet</button><button data-basic="sounds"><span class="aa">ou</span>Sounds</button><button data-basic="num"><span class="aa">123</span>Numbers</button>
+        ${nm ? `<button id="fixM" class="warn">${Icon.fix({ size: 22 })}Mistakes<em>${nm}</em></button>` : ''}
+      </div>
+      <div class="maphead"><b>Your path</b><span class="sub" style="margin:0">${done} of ${STAGES.length} stages passed</span></div>`;
+
+    // Build the map: rows of fixed height on a 300px track; the road is one SVG through the node centres.
+    const OFF = [0, -62, -92, -62, 0, 62, 92, 62];
+    const rows = []; let k = 0;
     for (const s of STAGES) {
-      const r = res(s.id), ok = passed(s.id), open = unlocked(s.id);
-      html += `<li><button class="stage ${ok ? 'ok' : open ? (s.id === cur ? 'cur' : '') : 'lock'}" data-s="${s.id}" ${open ? '' : 'aria-disabled="true"'}>
-        <span class="num">${ok ? '✓' : open ? s.id : '🔒'}</span>
-        <span class="st"><b>${esc(s.title)}</b><small>${esc(s.en)} · ${s.level}</small></span>
-        <span class="marks">${TESTS.map(t => `<i class="${(r[t.key] || 0) >= PASS_MARK ? 'pass' : ''}" title="${t.name}">${t.icon}${r[t.key] != null ? r[t.key] + '%' : ''}</i>`).join('')}</span></button></li>`;
-      for (const st of STORIES.filter(x => x.after === s.id)) {
-        const o = Stories.isOpen(st);
-        html += `<li><button class="storyi ${o ? '' : 'lock'}" data-story="${st.id}"><span>${o ? st.icon : '🔒'}</span><div><b>Story: ${esc(st.title)}</b><small>${esc(st.en)} · ${o ? (Stories.isRead(st.id) ? 'read ✓ — read again' : 'new!') : 'opens after stage ' + s.id}</small></div></button></li>`;
-      }
+      rows.push({ kind: 'stage', s, x: OFF[k++ % OFF.length], h: 108 });
+      for (const st of STORIES.filter(x => x.after === s.id)) rows.push({ kind: 'story', st, x: OFF[k++ % OFF.length], h: 100 });
       const c = CHAT_LEVELS.find(x => x.after === s.id);
-      if (c) html += `<li class="unlock ${passed(s.id) ? 'open' : ''}"><span>${passed(s.id) ? '💬' : '🔒'}</span><div><b>${esc(c.name)}</b>${passed(s.id) ? ' — open!' : ` — opens after stage ${s.id}`}<small>${esc(c.desc)}</small></div></li>`;
+      if (c) rows.push({ kind: 'chat', c, s, x: 0, h: 74 });
     }
-    area().innerHTML = html + '</ol>';
-    area().querySelectorAll('[data-basic]').forEach(b => b.onclick = () => { view = { name: 'basics' }; Basics.open(b.dataset.basic, area(), () => { view = { name: 'list' }; render(); }); });
-    const fx = document.getElementById('fixM');
-    if (fx) fx.onclick = () => { view = { name: 'lesson' }; Lesson.startMistakes(area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); };
+    let y = 0; const pts = [];
+    rows.forEach(r => { r.y = y; pts.push([150 + r.x, y + (r.kind === 'chat' ? 37 : 36)]); y += r.h; });
+    const d = pts.map((p, i) => i ? `S ${p[0]} ${p[1] - 40}, ${p[0]} ${p[1]}` : `M ${p[0]} ${p[1]}`).join(' ');
+    html += `<div class="map" style="height:${y}px"><svg class="road" width="300" height="${y}" viewBox="0 0 300 ${y}" aria-hidden="true"><path d="${d}"/></svg>`;
+    for (const r of rows) {
+      const pos = `style="top:${r.y}px;left:${150 + r.x}px"`;
+      if (r.kind === 'stage') {
+        const s = r.s, ok = passed(s.id), open = unlocked(s.id), here = s.id === cur && !ok;
+        html += `<div class="mnode" ${pos}><button class="node ${ok ? 'ok' : here ? 'here' : open ? 'open' : 'lock'}" data-s="${s.id}" aria-label="Stage ${s.id}: ${esc(s.title)}${ok ? ', passed' : open ? '' : ', locked'}">${ok ? Icon.check({ size: 30 }) : open ? `<span>${s.id}</span>` : Icon.lock({ size: 24 })}</button>
+          <span class="nlab">${esc(s.title)}${here ? ' · you are here' : ''}</span></div>`;
+      } else if (r.kind === 'story') {
+        const o = Stories.isOpen(r.st), rd = Stories.isRead(r.st.id);
+        html += `<div class="mnode" ${pos}><button class="node story ${o ? '' : 'lock'} ${rd ? 'read' : ''}" data-story="${r.st.id}" aria-label="Story: ${esc(r.st.title)}${o ? '' : ', locked'}">${o ? Icon.book({ size: 28 }) : Icon.lock({ size: 22 })}</button>
+          <span class="nlab">${o ? (rd ? 'Story ✓' : 'New story!') : 'Story'}</span></div>`;
+      } else {
+        const op = passed(r.s.id);
+        html += `<div class="mchat ${op ? 'open' : ''}" style="top:${r.y + 14}px">${Icon.talk({ size: 18 })} ${esc(r.c.name)} ${op ? '— open!' : '· after stage ' + r.s.id}</div>`;
+      }
+    }
+    area().innerHTML = html + '</div>';
+
+    document.getElementById('goNext').onclick = () => {
+      if (nx.kind === 'lesson') openLesson(nx.stage.id, nx.li);
+      else if (nx.kind === 'test') startTest(nx.stage.id, nx.test);
+      else if (Lesson.mistakes()) openMistakes(); else App.go('practice');
+    };
+    area().querySelectorAll('[data-basic]').forEach(b => b.onclick = () => openBasics(b.dataset.basic));
+    const fx = document.getElementById('fixM'); if (fx) fx.onclick = openMistakes;
     area().querySelectorAll('[data-story]').forEach(b => b.onclick = () => {
       const st = STORIES.find(x => x.id === b.dataset.story);
       if (!Stories.isOpen(st)) { App.toast(`Pass stage ${st.after} to open this story.`); return; }
-      view = { name: 'story' }; Stories.play(st.id, area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0);
+      openStory(st.id);
     });
-    area().querySelectorAll('.stage').forEach(b => b.onclick = () => {
+    area().querySelectorAll('.node[data-s]').forEach(b => b.onclick = () => {
       const id = +b.dataset.s;
       if (!unlocked(id)) { App.toast(`Pass stage ${id - 1} to open this one.`); return; }
       view = { name: 'stage', id }; render(); window.scrollTo(0, 0);
     });
+    const here = area().querySelector('.node.here'); if (here && window.scrollY === 0 && done > 2) here.scrollIntoView({ block: 'center' });
   }
 
   // ---------- One stage ----------
@@ -85,7 +130,7 @@ window.Path = (() => {
     area().querySelectorAll('[data-h]').forEach(b => b.onclick = () => App.say(main(s.phrases[b.dataset.h][1])));
     area().querySelectorAll('[data-p]').forEach(b => b.onclick = () => Practice.start(main(s.phrases[b.dataset.p][1]), b, document.getElementById('lsc' + b.dataset.p), sc => { Store.addScore(null, sc); Store.markActive(); App.refreshBadges(); }));
     area().querySelectorAll('[data-t]').forEach(b => b.onclick = () => startTest(id, b.dataset.t));
-    area().querySelectorAll('[data-l]').forEach(b => b.onclick = () => { view = { name: 'lesson' }; Lesson.start(id, +b.dataset.l, area(), () => { view = { name: 'stage', id }; render(); }); window.scrollTo(0, 0); });
+    area().querySelectorAll('[data-l]').forEach(b => b.onclick = () => openLesson(id, +b.dataset.l));
     document.getElementById('addAll').onclick = e => {
       s.phrases.forEach(p => Store.addPhrase({ en: p[0], fr: main(p[1]), say: '', notes: alts(p[1]).length > 1 ? 'Also: ' + alts(p[1]).slice(1).join(' · ') : '', words: [] }));
       Store.markActive(); App.refreshBadges(); App.renderHist(); e.currentTarget.textContent = '✓ Added to your cards'; e.currentTarget.disabled = true;
@@ -237,5 +282,5 @@ window.Path = (() => {
     if (newChat) document.getElementById('fChat').onclick = () => App.go('chat');
   }
 
-  return { render, passed, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
+  return { render, passed, openMistakes, openBasics, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
 })();

@@ -102,19 +102,66 @@ window.App = (() => {
   $('clear').onclick = () => { if ($('clear').dataset.sure) { Store.data.phrases = []; Store.save(); renderHist(); refreshBadges(); $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; toast('Phrases and cards cleared'); } else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to delete all cards'; setTimeout(() => { $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; }, 3000); } };
 
   // ---------- Tabs ----------
-  const views = { translate: null, path: () => Path.render(), cards: () => Cards.render(), chat: () => Chat.render(), coach: () => Coach.render(), progress: () => Progress.render() };
+  // Four tabs (Learn, Practice, Talk, Me) plus Translate, opened from the floating mic.
+  let talkPane = 'chat', lastTab = 'path';
+  const ALIAS = { cards: 'practice', chat: 'talk', coach: 'talk', progress: 'me', learn: 'path' };
+  const views = {
+    path: () => Path.render(),
+    practice: () => renderPractice(),
+    talk: () => renderTalk(),
+    me: () => renderMe(),
+    translate: () => setTimeout(() => $('en').focus({ preventScroll: true }), 50)
+  };
   function go(v) {
-    if (!(v in views)) v = 'translate';
+    if (v === 'chat' || v === 'coach') talkPane = v;
+    v = ALIAS[v] || v;
+    if (!(v in views)) v = 'path';
+    if (v !== 'translate') lastTab = v;
+    document.body.classList.remove('focus');
+    document.body.classList.toggle('on-translate', v === 'translate');
     document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
     document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     views[v] && views[v]();
     window.scrollTo(0, 0);
   }
-  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.v === 'path') Path.reset(); location.hash = b.dataset.v === 'translate' ? '' : b.dataset.v; go(b.dataset.v); });
+  const setHash = v => { const h = v === 'path' ? '' : v; if (location.hash.slice(1) !== h) history.replaceState(null, '', h ? '#' + h : location.pathname); };
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { if (b.dataset.v === 'path') Path.reset(); setHash(b.dataset.v); go(b.dataset.v); });
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+  $('trBack').onclick = () => { setHash(lastTab); go(lastTab); };
+  $('fab').innerHTML = Icon.mic({ size: 28 });
+  $('fab').onclick = () => { setHash('translate'); go('translate'); if (Speech.canListen()) $('mic').click(); };
+  document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = Icon[el.dataset.icon]({ size: 24 }));
+  $('openSettings').innerHTML = Icon.gear({ size: 24 }); $('closeSettings').innerHTML = Icon.close({ size: 22 });
+
+  function renderPractice() {
+    const nm = Lesson.mistakes();
+    $('practiceTop').innerHTML = `<div class="prow">
+      <button class="pcard ${nm ? 'warn' : ''}" id="pFix"><span>${Icon.fix({ size: 26 })}</span><b>Fix my mistakes</b><small>${nm ? nm + ' to practise · +2 XP each' : 'Nothing to fix — bravo!'}</small></button>
+      <button class="pcard" id="pBasics"><span class="aa">Aa</span><b>Basics</b><small>Alphabet, sounds and numbers</small></button></div>`;
+    $('pFix').onclick = () => { if (!nm) { toast('No mistakes to fix right now.'); return; } setHash('path'); go('path'); Path.openMistakes(); };
+    $('pBasics').onclick = () => { setHash('path'); go('path'); Path.openBasics('abc'); };
+    Cards.render();
+  }
+  function renderTalk() {
+    document.querySelectorAll('#talkSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.talk === talkPane));
+    $('talkChat').hidden = talkPane !== 'chat'; $('talkCoach').hidden = talkPane !== 'coach';
+    if (talkPane === 'chat') Chat.render(); else Coach.render();
+  }
+  document.querySelectorAll('#talkSeg button').forEach(b => b.onclick = () => { talkPane = b.dataset.talk; renderTalk(); });
+  function renderMe() {
+    $('meAva').innerHTML = Icon.ada(64, 'happy', '#e5383b');
+    const done = STAGES.filter(s => Path.passed(s.id)).length;
+    $('meSub').textContent = `Stage ${Path.currentStage()} of ${STAGES.length} · ${done ? done + ' passed · ' : ''}${Game.data().total} XP`;
+    Progress.render();
+  }
+
+  // Install prompt (Android Chrome)
+  let installEvt = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });
+  $('installBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; $('installBtn').hidden = true; };
 
   function refreshBadges() {
-    $('streakBadge').textContent = '🔥 ' + Store.streak();
+    $('streakBadge').innerHTML = Icon.flame({ size: 18 }) + '<span>' + Store.streak() + '</span>';
     const n = Cards.due().length, b = $('dueBadge');
     b.hidden = !n; b.textContent = n;
   }
@@ -134,13 +181,14 @@ window.App = (() => {
   }
   $('openSettings').onclick = openSettings;
   $('closeSettings').onclick = () => $('settings').hidden = true;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('settings').hidden) $('settings').hidden = true; });
   $('settings').onclick = e => { if (e.target.id === 'settings') $('settings').hidden = true; };
   $('saveSettings').onclick = () => {
     Object.assign(S(), { engine: $('sEngine').value, key: $('sKey').value.trim(), formal: $('sFormal').value, accent: $('sAccent').value, voice: $('sVoice').value, rate: +$('sRate').value });
     Object.assign(S(), { pitch: +$('sPitch').value, hearts: $('sHearts').checked, sound: $('sSound').checked, reminder: $('sRemind').value });
     Game.data().goal = +$('sGoal').value; Game.refresh();
     Store.save(); $('settings').hidden = true; toast('Settings saved');
-    if (!$('v-coach').hidden) Coach.render();
+    if (!$('v-talk').hidden) renderTalk();
   };
   $('testVoice').onclick = () => { const keep = S().pitch; S().pitch = +$('sPitch').value; Speech.speak('Bonjour ! Je suis ravi de vous aider à apprendre le français.', { rate: +$('sRate').value, voice: $('sVoice').value }).finally(() => S().pitch = keep); };
   $('addCal').onclick = () => {
@@ -163,10 +211,11 @@ window.App = (() => {
   // ---------- Start ----------
   if (!Speech.canListen()) { $('status').textContent = 'Type your English, then tap Translate. (Voice works in Chrome, Edge and Safari.)'; }
   Game.applyFreezes(); renderHist(); refreshBadges(); Game.refresh(); go(location.hash.slice(1)); Offline.badge(); Game.nudge(); Game.checkBadges();
-  $('xpRing').onclick = () => App.go('path');
-  window.addEventListener('online', () => { if (!$('v-coach').hidden) Coach.render(); if (!$('v-chat').hidden) Chat.render(); });
-  window.addEventListener('offline', () => { if (!$('v-coach').hidden) Coach.render(); });
+  $('xpRing').onclick = () => { Path.reset(); App.go('path'); };
+  Welcome.maybeShow();
+  window.addEventListener('online', () => { if (!$('v-talk').hidden) renderTalk(); });
+  window.addEventListener('offline', () => { if (!$('v-talk').hidden) renderTalk(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  return { say, refreshBadges, renderHist, toast, go: v => { location.hash = v === 'translate' ? '' : v; go(v); } };
+  return { say, refreshBadges, renderHist, toast, openSettings, go: v => { setHash(ALIAS[v] || v); go(v); } };
 })();
