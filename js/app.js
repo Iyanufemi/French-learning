@@ -155,6 +155,8 @@ window.App = (() => {
     Progress.render();
   }
 
+  $('placeMe').onclick = () => { setHash('path'); go('path'); Path.openPlacement({ mode: 'placement' }); };
+
   // Install prompt (Android Chrome)
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').hidden = false; });

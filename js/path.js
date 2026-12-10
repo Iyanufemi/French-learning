@@ -41,6 +41,19 @@ window.Path = (() => {
   function openLesson(id, li) { view = { name: 'lesson' }; setFocus(); Lesson.start(id, li, area(), () => { view = { name: 'stage', id }; render(); }); window.scrollTo(0, 0); }
   function openMistakes() { view = { name: 'lesson' }; setFocus(); Lesson.startMistakes(area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
   function openBasics(tab) { view = { name: 'basics' }; setFocus(); Basics.open(tab, area(), () => { view = { name: 'list' }; render(); }); }
+  function openPlacement(opts) { view = { name: 'lesson' }; setFocus(); Placement.start(opts || { mode: 'placement' }, area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
+  function jumpOffer(id) {
+    const cur = currentStage(), old = document.getElementById('jumpCard'); if (old) old.remove();
+    const card = document.createElement('div'); card.className = 'jumpcard'; card.id = 'jumpCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Jump ahead');
+    card.innerHTML = `<div class="jin"><div class="jtop">${Icon.lock({ size: 22 })}<b>Stage ${id} · ${esc(STAGES[id - 1].title)} is locked</b></div>
+      <p>Know this already? Test out of stage${id - 1 > cur ? `s ${cur}–${id - 1}` : ` ${cur}`} and jump straight here: 10 questions, 80% to pass.</p>
+      <div class="ctrl"><button class="btn" id="jGo">Jump test</button><button class="btn ghost" id="jNo">Not now</button></div></div>`;
+    document.body.appendChild(card);
+    const close = () => card.remove();
+    card.onclick = e => { if (e.target === card) close(); };
+    document.getElementById('jNo').onclick = close;
+    document.getElementById('jGo').onclick = () => { close(); openPlacement({ mode: 'jump', from: cur, to: id - 1 }); };
+  }
   function openStory(id) { view = { name: 'story' }; setFocus(); Stories.play(id, area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
 
   // ---------- Home: Continue card + winding path ----------
@@ -52,6 +65,7 @@ window.Path = (() => {
         <div class="cont-top"><span class="eyebrow">Stage ${nx.stage.id} · ${esc(nx.stage.title)}</span><span class="sub" style="margin:0">${esc(nx.label)}</span></div>
         <h2>${esc(nx.stage.en)}</h2>
         <button class="btn big red cont-go" id="goNext">${nx.kind === 'review' ? 'Review' : nx.kind === 'test' ? 'Take the test' : 'Continue'} ${Icon.arrow({ size: 20 })}</button>
+        ${done === 0 ? '<button class="link placelink" id="placeBtn">Already know some French? Take the placement test →</button>' : ''}
         <div class="chips2"><span>${qDone} of ${qs.length} quests done</span><span class="${toGoal ? '' : 'ok'}">${toGoal ? toGoal + ' XP to your goal' : 'Daily goal reached'}</span>${g.freezes ? `<span>${g.freezes} streak freeze${g.freezes > 1 ? 's' : ''}</span>` : ''}</div>
       </div>
       <details class="quests-box"><summary>Today's quests <b>${qDone}/${qs.length}</b></summary><ul class="quests">${qs.map(q => `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✓' : '○'} ${esc(q.label)}</span><i style="--w:${Math.round(q.n / q.target * 100)}%">${q.n}/${q.target}</i></li>`).join('')}</ul></details>
@@ -97,6 +111,7 @@ window.Path = (() => {
       else if (Lesson.mistakes()) openMistakes(); else App.go('practice');
     };
     area().querySelectorAll('[data-basic]').forEach(b => b.onclick = () => openBasics(b.dataset.basic));
+    const pb = document.getElementById('placeBtn'); if (pb) pb.onclick = () => openPlacement({ mode: 'placement' });
     const fx = document.getElementById('fixM'); if (fx) fx.onclick = openMistakes;
     area().querySelectorAll('[data-story]').forEach(b => b.onclick = () => {
       const st = STORIES.find(x => x.id === b.dataset.story);
@@ -105,7 +120,7 @@ window.Path = (() => {
     });
     area().querySelectorAll('.node[data-s]').forEach(b => b.onclick = () => {
       const id = +b.dataset.s;
-      if (!unlocked(id)) { App.toast(`Pass stage ${id - 1} to open this one.`); return; }
+      if (!unlocked(id)) { jumpOffer(id); return; }
       view = { name: 'stage', id }; render(); window.scrollTo(0, 0);
     });
     const here = area().querySelector('.node.here'); if (here && window.scrollY === 0 && done > 2) here.scrollIntoView({ block: 'center' });
@@ -282,5 +297,5 @@ window.Path = (() => {
     if (newChat) document.getElementById('fChat').onclick = () => App.go('chat');
   }
 
-  return { render, passed, openMistakes, openBasics, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
+  return { render, passed, openMistakes, openBasics, openPlacement, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
 })();

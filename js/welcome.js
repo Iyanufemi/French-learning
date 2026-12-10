@@ -29,6 +29,7 @@ window.Welcome = (() => {
         <button class="btn big white" id="wNext">Continue</button>`,
       () => `<h2>Get set up</h2><p>Parle listens to you speak. Allow the microphone when your phone asks.</p>
         <div class="wopts"><button class="wopt" id="wMic"><b>Test the microphone</b><span id="wMicOut">Tap, say “hello”, then tap again.</span></button>
+        <button class="wopt" id="wPlace"><b>I already know some French</b><span>Take a short placement test and skip ahead.</span></button>
         <button class="wopt" id="wOff"><b>Download for offline use</b><span>Translator, offline microphone and French voice — use Wi-Fi.</span></button></div>
         <button class="btn big white" id="wNext">Start learning</button>`
     ];
@@ -52,6 +53,7 @@ window.Welcome = (() => {
         });
       };
     }
+    const pl = $('wPlace'); if (pl) pl.onclick = () => { finish(); Path.openPlacement({ mode: 'placement' }); };
     const off = $('wOff');
     if (off) off.onclick = () => { finish(); App.openSettings(); const g = $('grpOffline'); if (g) { g.open = true; setTimeout(() => g.scrollIntoView({ block: 'start' }), 100); } };
   }

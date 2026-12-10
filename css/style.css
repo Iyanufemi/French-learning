@@ -415,3 +415,10 @@ body{padding-bottom:0;background:var(--bg)}
 .win .btn.white{margin-top:auto}
 .wskip{color:#dfe5ff;align-self:center}
 @media (prefers-reduced-motion:reduce){.node.here{animation:none}}
+
+/* Placement / jump */
+.placelink{color:var(--blue);font-weight:700;text-align:left;padding:0;opacity:1;text-decoration:none}
+.jumpcard{position:fixed;inset:0;z-index:25;background:rgba(5,10,30,.5);display:grid;align-items:end;justify-items:center}
+.jin{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom))}
+.jtop{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--ink)}
+.jin p{color:var(--mute);margin:10px 0 0}
