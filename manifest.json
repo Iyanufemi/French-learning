@@ -1,0 +1,9 @@
+{
+  "name": "Parle — learn French by speaking",
+  "short_name": "Parle",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#2340c8",
+  "theme_color": "#2340c8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

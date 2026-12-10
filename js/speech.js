@@ -1,0 +1,76 @@
+// Parle — microphone (speech recognition) and French voice (speech synthesis), using the browser's own engines.
+window.Speech = (() => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+
+  function canListen() { return !!SR; }
+
+  // listen('en-GB' | 'fr-FR', {onPartial, onDone, onError}) → {stop()}
+  function listen(lang, h = {}) {
+    if (!SR) { h.onError && h.onError('unsupported'); return { stop() {} }; }
+    stop();
+    rec = new SR();
+    rec.lang = lang;
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    let finalText = '';
+    rec.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finalText = (finalText + ' ' + r[0].transcript).trim();
+        else interim += r[0].transcript;
+      }
+      h.onPartial && h.onPartial(finalText, interim);
+    };
+    rec.onerror = e => { h.onError && h.onError(e.error || 'error'); };
+    rec.onend = () => { rec = null; h.onDone && h.onDone(finalText); };
+    try { rec.start(); } catch (e) { h.onError && h.onError('start'); }
+    return { stop };
+  }
+  function stop() { if (rec) { try { rec.stop(); } catch (e) {} } }
+
+  // ---- French voice ----
+  let voices = [];
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    voices = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang));
+    // Prefer France French, then natural/neural/Google voices.
+    voices.sort((a, b) => score(b) - score(a));
+    return voices;
+  }
+  function score(v) {
+    let s = 0;
+    if (/fr[-_]FR/i.test(v.lang)) s += 4;
+    if (/natural|neural|google|premium|enhanced|amélie|thomas|denise|henri/i.test(v.name)) s += 3;
+    if (v.localService) s += 1;
+    return s;
+  }
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    speechSynthesis.onvoiceschanged = () => { loadVoices(); window.dispatchEvent(new Event('voiceschanged')); };
+  }
+
+  function speak(text, opts = {}) {
+    return new Promise((resolve, reject) => {
+      if (!('speechSynthesis' in window)) return reject('unsupported');
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = opts.lang || 'fr-FR';
+      u.rate = opts.rate || 0.9;
+      if (u.lang.startsWith('fr')) {
+        const list = voices.length ? voices : loadVoices();
+        const v = list.find(v => v.name === opts.voice) || list[0];
+        if (v) u.voice = v;
+      }
+      u.onend = () => resolve();
+      u.onerror = e => (e.error === 'interrupted' || e.error === 'canceled') ? resolve() : reject(e.error);
+      speechSynthesis.speak(u);
+      // Chrome sometimes stalls on long text; nudge it.
+      const k = setInterval(() => { if (!speechSynthesis.speaking) clearInterval(k); else if (speechSynthesis.paused) speechSynthesis.resume(); }, 1000);
+    });
+  }
+
+  return { canListen, listen, stop, speak, voices: () => voices.length ? voices : loadVoices() };
+})();

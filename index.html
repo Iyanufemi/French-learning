@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2340c8">
+<title>Parle — learn French by speaking</title>
+<meta name="description" content="Speak English, hear it in French, then practise saying it yourself. Flashcards, a daily coach and streaks.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Parle</h1>
+      <p>Say it in English. Hear it in French. Then say it yourself.</p>
+    </div>
+    <div class="topr">
+      <span class="streak" id="streakBadge" title="Daily streak">🔥 0</span>
+      <button class="iconbtn" id="openSettings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <!-- TRANSLATE -->
+  <section class="view" id="v-translate">
+    <main class="ticket">
+      <section class="stub">
+        <div class="lab"><span><b>EN</b>&nbsp; Your English</span><span id="count"></span></div>
+        <textarea id="en" placeholder="Tap the red mic and speak, or type here…" aria-label="English text"></textarea>
+        <div class="partial" id="partial" aria-live="polite"></div>
+        <div class="row">
+          <button class="mic" id="mic" aria-label="Start speaking">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          </button>
+          <div class="status" id="status">Tap the red mic and speak in English.</div>
+          <button class="btn" id="go">Translate</button>
+        </div>
+      </section>
+      <div class="perf" aria-hidden="true"></div>
+      <section class="foil" aria-live="polite">
+        <div class="lab"><span><b class="r">FR</b>&nbsp; En français</span><span class="eng" id="engTag"></span></div>
+        <p class="fr empty" id="fr">Your French will appear here.</p>
+        <p class="hint" id="tapHint" hidden>Tap any word to see what it means.</p>
+        <div class="wordcard" id="wordcard" hidden></div>
+        <p class="say" id="say"></p>
+        <p class="notes" id="notes"></p>
+        <div class="ctrl">
+          <button class="btn" id="play" disabled>▶ Hear it</button>
+          <button class="btn red" id="practice" disabled>🎙 Say it in French</button>
+          <button class="btn ghost" id="copy" disabled>Copy</button>
+        </div>
+        <div class="score" id="score" hidden></div>
+        <div class="err" id="err"></div>
+      </section>
+    </main>
+    <section class="hist">
+      <h2>Recent phrases <button class="link" id="clear">Clear</button></h2>
+      <ul id="list"></ul>
+    </section>
+  </section>
+
+  <!-- CARDS -->
+  <section class="view" id="v-cards" hidden>
+    <div class="panel">
+      <h2>Flashcards</h2>
+      <p class="sub" id="cardsSub"></p>
+      <div id="cardArea"></div>
+    </div>
+  </section>
+
+  <!-- COACH -->
+  <section class="view" id="v-coach" hidden>
+    <div class="panel">
+      <h2>Daily coach</h2>
+      <p class="sub" id="coachSub"></p>
+      <div id="coachArea"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="view" id="v-progress" hidden>
+    <div class="panel">
+      <h2>Your progress</h2>
+      <div class="stats" id="stats"></div>
+      <h3>Last 4 weeks</h3>
+      <div class="cal" id="cal"></div>
+      <p class="sub">Each square is a day. Blue means you practised.</p>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="Sections">
+  <button data-v="translate" aria-current="page"><span>🗣</span>Translate</button>
+  <button data-v="cards"><span>🃏</span>Cards <em id="dueBadge" hidden></em></button>
+  <button data-v="coach"><span>☕</span>Coach</button>
+  <button data-v="progress"><span>📈</span>Progress</button>
+</nav>
+
+<!-- SETTINGS -->
+<div class="sheet" id="settings" hidden>
+  <div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <h2 id="setTitle">Settings</h2>
+    <label class="fld">Translation engine
+      <select id="sEngine">
+        <option value="auto">Automatic — Claude if a key is saved, otherwise free</option>
+        <option value="free">Free (MyMemory)</option>
+        <option value="claude">Claude (needs your API key)</option>
+      </select>
+    </label>
+    <label class="fld">Claude API key
+      <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off">
+      <small>Saved only in this browser on this device and sent only to Anthropic. Get one at console.anthropic.com.</small>
+    </label>
+    <label class="fld">How you address people
+      <select id="sFormal"><option value="vous">vous (polite)</option><option value="tu">tu (casual)</option></select>
+    </label>
+    <label class="fld">Your English accent (for the mic)
+      <select id="sAccent"><option value="en-GB">British / Nigerian English</option><option value="en-US">American English</option><option value="en-NG">Nigerian English (if supported)</option></select>
+    </label>
+    <label class="fld">French voice
+      <select id="sVoice"></select>
+    </label>
+    <label class="fld">Speaking speed
+      <select id="sRate"><option value="0.7">Slow</option><option value="0.85">A bit slow</option><option value="1">Normal</option></select>
+    </label>
+    <div class="ctrl">
+      <button class="btn" id="saveSettings">Save</button>
+      <button class="btn ghost" id="closeSettings">Cancel</button>
+      <button class="btn ghost" id="testVoice">Test voice</button>
+    </div>
+    <details class="danger">
+      <summary>Backup and reset</summary>
+      <p class="sub">Your phrases, cards and streak live in this browser. Copy a backup to move them to another device.</p>
+      <div class="ctrl">
+        <button class="btn ghost" id="exportData">Copy backup</button>
+        <button class="btn ghost" id="importData">Paste backup</button>
+        <button class="btn ghost" id="resetData">Reset everything</button>
+      </div>
+      <textarea id="backupBox" hidden></textarea>
+    </details>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/speech.js"></script>
+<script src="js/translate.js"></script>
+<script src="js/practice.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

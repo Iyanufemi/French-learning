@@ -1,0 +1,157 @@
+// Parle — main screen: translate, tap-a-word, practise, history, tabs and settings.
+window.App = (() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const S = () => Store.data.settings;
+  let cur = null, listening = null;
+
+  function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('show'), 2200); }
+
+  function say(text) {
+    return Speech.speak(text, { rate: +S().rate, voice: S().voice }).catch(() => toast('This browser could not play French audio.'));
+  }
+
+  // ---------- Result ----------
+  function show(p) {
+    cur = p;
+    const fr = $('fr'); fr.classList.remove('empty');
+    fr.innerHTML = p.fr.split(/\s+/).map((w, i) => `<span class="w" data-i="${i}">${esc(w)}</span>`).join(' ');
+    $('tapHint').hidden = false; $('wordcard').hidden = true;
+    $('say').innerHTML = p.say ? 'Say it like: <b></b>' : ''; if (p.say) $('say').querySelector('b').textContent = p.say;
+    $('notes').textContent = p.notes || '';
+    $('engTag').textContent = p.engine ? 'via ' + p.engine : '';
+    ['play', 'practice', 'copy'].forEach(id => $(id).disabled = false);
+    $('score').hidden = true;
+  }
+
+  $('fr').addEventListener('click', async e => {
+    const w = e.target.closest('.w'); if (!w || !cur) return;
+    document.querySelectorAll('#fr .w').forEach(x => x.classList.toggle('sel', x === w));
+    const raw = w.textContent.replace(/[.,!?;:«»"“”()]/g, '');
+    const card = $('wordcard'); card.hidden = false;
+    card.innerHTML = `<div><b></b> <span></span></div><button class="btn ghost" id="wHear">▶</button>`;
+    card.querySelector('b').textContent = raw;
+    $('wHear').onclick = () => say(raw);
+    say(raw);
+    const norm = x => Practice.norm(x);
+    const hit = (cur.words || []).find(x => x.fr.split(/\s+/).some(y => norm(y) === norm(raw)));
+    if (hit) { card.querySelector('span').textContent = '— ' + hit.en + (hit.fr.trim().split(/\s+/).length > 1 ? ` (in “${hit.fr}”)` : ''); return; }
+    card.querySelector('span').textContent = '— looking up…';
+    try { card.querySelector('span').textContent = '— ' + await Translate.wordMeaning(raw); }
+    catch (er) { card.querySelector('span').textContent = '— could not look this up'; }
+  });
+
+  async function translate() {
+    const text = $('en').value.trim(); $('err').textContent = '';
+    if (!text) { $('status').textContent = 'Say or type something first.'; return; }
+    $('go').disabled = true;
+    const fr = $('fr'); fr.classList.add('empty'); fr.innerHTML = '<span class="spin"></span>Translating…';
+    $('say').textContent = ''; $('notes').textContent = ''; $('tapHint').hidden = true; $('wordcard').hidden = true; $('score').hidden = true;
+    try {
+      const r = await Translate.toFrench(text, S().formal);
+      if (!r.fr) throw new Error('empty result');
+      const saved = Store.addPhrase({ en: text, fr: r.fr, say: r.say, notes: r.notes, words: r.words });
+      saved.engine = r.engine;
+      Store.markActive(); refreshBadges(); renderHist();
+      show(saved);
+      $('status').textContent = 'Saved to your cards. Now tap “Say it in French”.';
+      say(r.fr);
+    } catch (e) {
+      fr.textContent = 'Your French will appear here.';
+      $('err').textContent = e.status === 401 ? 'Your Claude key was rejected — check Settings.' : 'Translation failed: ' + e.message;
+    }
+    $('go').disabled = false;
+  }
+
+  // ---------- Mic (English) ----------
+  function setMic(on) { $('mic').classList.toggle('on', on); $('mic').setAttribute('aria-label', on ? 'Stop and translate' : 'Start speaking'); }
+  $('mic').onclick = () => {
+    if (listening) { listening.stop(); $('status').textContent = 'Finishing…'; return; }
+    if (!Speech.canListen()) { $('status').textContent = 'Voice input isn’t supported in this browser — type instead (Chrome, Edge or Safari work best).'; return; }
+    $('en').value = ''; $('partial').textContent = ''; count(); $('err').textContent = '';
+    setMic(true); $('status').textContent = 'Listening… tap again when you finish.';
+    listening = Speech.listen(S().accent, {
+      onPartial: (f, i) => { $('en').value = f; $('partial').textContent = i; count(); },
+      onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') $('status').textContent = 'Microphone blocked — allow it for this site in your browser settings.'; },
+      onDone: t => {
+        listening = null; setMic(false); $('partial').textContent = '';
+        if (t) { $('en').value = t; count(); translate(); }
+        else if (!/blocked/.test($('status').textContent)) $('status').textContent = "I didn't catch anything. Tap the mic and try again.";
+      }
+    });
+  };
+  function count() { const v = $('en').value.trim(); $('count').textContent = v ? v.split(/\s+/).length + ' words' : ''; }
+  $('en').addEventListener('input', count);
+  $('en').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) translate(); });
+  $('go').onclick = translate;
+  $('play').onclick = () => cur && say(cur.fr);
+  $('practice').onclick = e => cur && Practice.start(cur.fr, e.currentTarget, $('score'), s => { Store.addScore(cur, s); Store.markActive(); refreshBadges(); });
+  $('copy').onclick = async () => { try { await navigator.clipboard.writeText(cur.fr); toast('Copied'); } catch (e) { toast('Copy blocked — select the text instead.'); } };
+
+  // ---------- History ----------
+  function renderHist() {
+    const ph = Store.data.phrases.slice(0, 15);
+    $('list').innerHTML = ph.length ? ph.map(p => `<li><button data-id="${esc(p.id)}"><span class="e">${esc(p.en)}</span><span class="f">${esc(p.fr)}</span></button></li>`).join('')
+      : '<li class="none">Nothing yet — your phrases collect here and become flashcards.</li>';
+  }
+  $('list').onclick = e => {
+    const b = e.target.closest('button[data-id]'); if (!b) return;
+    const p = Store.data.phrases.find(x => x.id === b.dataset.id); if (!p) return;
+    $('en').value = p.en; count(); show(p); say(p.fr); window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('clear').onclick = () => { if ($('clear').dataset.sure) { Store.data.phrases = []; Store.save(); renderHist(); refreshBadges(); $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; toast('Phrases and cards cleared'); } else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to delete all cards'; setTimeout(() => { $('clear').textContent = 'Clear'; delete $('clear').dataset.sure; }, 3000); } };
+
+  // ---------- Tabs ----------
+  const views = { translate: null, cards: () => Cards.render(), coach: () => Coach.render(), progress: () => Progress.render() };
+  function go(v) {
+    if (!(v in views)) v = 'translate';
+    document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
+    document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    views[v] && views[v]();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v === 'translate' ? '' : b.dataset.v; go(b.dataset.v); });
+  window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+
+  function refreshBadges() {
+    $('streakBadge').textContent = '🔥 ' + Store.streak();
+    const n = Cards.due().length, b = $('dueBadge');
+    b.hidden = !n; b.textContent = n;
+  }
+
+  // ---------- Settings ----------
+  function fillVoices() {
+    const vs = Speech.voices();
+    $('sVoice').innerHTML = vs.length ? vs.map(v => `<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option value="">Default French voice</option>';
+    if (S().voice) $('sVoice').value = S().voice;
+  }
+  window.addEventListener('voiceschanged', fillVoices);
+  function openSettings() {
+    const s = S();
+    $('sEngine').value = s.engine; $('sKey').value = s.key; $('sFormal').value = s.formal; $('sAccent').value = s.accent; $('sRate').value = String(s.rate);
+    fillVoices(); $('backupBox').hidden = true; $('settings').hidden = false;
+  }
+  $('openSettings').onclick = openSettings;
+  $('closeSettings').onclick = () => $('settings').hidden = true;
+  $('settings').onclick = e => { if (e.target.id === 'settings') $('settings').hidden = true; };
+  $('saveSettings').onclick = () => {
+    Object.assign(S(), { engine: $('sEngine').value, key: $('sKey').value.trim(), formal: $('sFormal').value, accent: $('sAccent').value, voice: $('sVoice').value, rate: +$('sRate').value });
+    Store.save(); $('settings').hidden = true; toast('Settings saved');
+    if (!$('v-coach').hidden) Coach.render();
+  };
+  $('testVoice').onclick = () => Speech.speak('Bonjour ! Je suis ravi de vous aider à apprendre le français.', { rate: +$('sRate').value, voice: $('sVoice').value });
+  $('exportData').onclick = async () => { const t = Store.exportText(); const box = $('backupBox'); box.hidden = false; box.value = t; box.select(); try { await navigator.clipboard.writeText(t); toast('Backup copied — paste it somewhere safe'); } catch (e) { toast('Select the text below and copy it'); } };
+  $('importData').onclick = () => {
+    const box = $('backupBox');
+    if (box.hidden || !box.value.trim()) { box.hidden = false; box.value = ''; box.placeholder = 'Paste your backup here, then tap “Paste backup” again'; box.focus(); return; }
+    try { Store.importText(box.value.trim()); toast('Backup restored'); $('settings').hidden = true; renderHist(); refreshBadges(); } catch (e) { toast('That backup could not be read'); }
+  };
+  $('resetData').onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { Store.reset(); renderHist(); refreshBadges(); toast('Everything reset'); $('settings').hidden = true; delete b.dataset.sure; b.textContent = 'Reset everything'; } else { b.dataset.sure = 1; b.textContent = 'Tap again to confirm'; } };
+
+  // ---------- Start ----------
+  if (!Speech.canListen()) { $('status').textContent = 'Type your English, then tap Translate. (Voice works in Chrome, Edge and Safari.)'; }
+  renderHist(); refreshBadges(); go(location.hash.slice(1));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  return { say, refreshBadges, renderHist, toast };
+})();
