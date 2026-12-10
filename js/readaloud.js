@@ -31,28 +31,32 @@ window.ReadAloud = (() => {
       mark(s.el); ui && (ui.cur = i);
       for (const p of parts) { await holdIfPaused(my); if (my !== token) return; await say(p); }
       const fr = s.repeatText || parts.filter(p => p.lang === 'fr').map(p => p.t).join(' ');
-      if (s.repeat && repeatOn() && fr) await yourTurn(fr, my);
+      if (s.repeat && repeatOn() && fr) await yourTurn(fr, my, s.el);
       await wait(250);
     }
     if (my === token) { mark(null); setState('idle'); }
   }
 
   // Listen-and-repeat pause: a short countdown; tap the mic to be scored.
-  function yourTurn(fr, my) {
+  function yourTurn(fr, my, near) {
     return new Promise(resolve => {
       if (!ui) return resolve();
       const words = fr.split(/\s+/).length, ms = Math.min(7000, Math.max(2600, 1400 + words * 650));
-      const box = ui.el.querySelector('.ra-turn');
+      const box = ui.el.querySelector('.ra-turn') || document.querySelector('.ra-turn');
+      // Show "Your turn" right above the text being read, not up in the bar.
+      if (near && near.isConnected && near.parentNode) { near.parentNode.insertBefore(box, near); box.classList.add('ra-near'); }
       box.hidden = false;
+      box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       box.innerHTML = `<span><b>Your turn</b> — say « ${esc(fr)} »</span><button class="ra-mic" aria-label="Score my French">${Icon.mic({ size: 18 })}</button><i class="ra-count" style="animation-duration:${ms}ms"></i><div class="score" hidden></div>`;
       let done = false, scoring = false;
-      const finish = () => { if (done) return; done = true; setTimeout(() => { box.hidden = true; resolve(); }, scoring ? 1600 : 0); };
+      const home = () => { box.hidden = true; box.classList.remove('ra-near'); if (ui && ui.el.isConnected && box.parentNode !== ui.el) ui.el.appendChild(box); };
+      const finish = () => { if (done) return; done = true; setTimeout(() => { home(); resolve(); }, scoring ? 1600 : 0); };
       const t = setTimeout(() => { if (!scoring) finish(); }, ms);
       box.querySelector('.ra-mic').onclick = e => {
         scoring = true; clearTimeout(t); box.querySelector('.ra-count').style.animationPlayState = 'paused';
         Practice.start(fr, e.currentTarget, box.querySelector('.score'), () => finish());
       };
-      const stopper = setInterval(() => { if (my !== token) { clearInterval(stopper); clearTimeout(t); done = true; box.hidden = true; resolve(); } else if (done) clearInterval(stopper); }, 200);
+      const stopper = setInterval(() => { if (my !== token) { clearInterval(stopper); clearTimeout(t); done = true; home(); resolve(); } else if (done) clearInterval(stopper); }, 200);
     });
   }
 
@@ -67,7 +71,7 @@ window.ReadAloud = (() => {
   }
   const pauseIcon = () => '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 
-  function stop() { token++; paused = false; if (resumeFn) resumeFn(); try { speechSynthesis.cancel(); } catch (e) {} mark(null); if (ui) { const t = ui.el.querySelector('.ra-turn'); if (t) t.hidden = true; setState('idle'); } }
+  function stop() { token++; paused = false; if (resumeFn) resumeFn(); try { speechSynthesis.cancel(); } catch (e) {} mark(null); document.querySelectorAll('.ra-turn').forEach(t => { t.hidden = true; t.classList.remove('ra-near'); if (ui && ui.el.isConnected && t.parentNode !== ui.el && ui.el.contains(t) === false && t.dataset.home === '1') ui.el.appendChild(t); }); if (ui) setState('idle'); }
 
   // Adds the Listen bar at the top of `container`. getSegs() builds the segments when playback starts.
   function bar(container, getSegs, label = 'Listen to this') {
@@ -77,7 +81,7 @@ window.ReadAloud = (() => {
       <button class="btn ghost ra-stop" aria-label="Stop">■</button>
       <button class="chipbtn ra-rep" aria-pressed="${repeatOn()}" title="Pause after each French example so you can repeat it">Repeat ${repeatOn() ? 'on' : 'off'}</button>
       <button class="chipbtn ra-spd" title="Reading speed">${speedF === 1 ? '1×' : '0.8×'}</button><span class="ra-lab">${esc(label)}</span></div>
-      <div class="ra-turn" hidden></div>`;
+      <div class="ra-turn" data-home="1" hidden></div>`;
     container.prepend(el);
     ui = { el, segs: null, cur: 0 };
     const me = ui;

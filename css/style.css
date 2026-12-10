@@ -523,3 +523,9 @@ body:not(.fab-on) .fab,.path-sub .fab,.typing .fab{display:none}
 .ra-on{outline:3px solid #ffc93c;outline-offset:2px;border-radius:12px;background:color-mix(in srgb,#ffc93c 12%,transparent)}
 .tipwrap .ra-bar{margin:10px 0 6px}
 @media (prefers-reduced-motion:reduce){.ra-count{animation:none}}
+
+/* Your turn appears right above the text being read; the Listen controls stay in view while reading */
+.ra-turn.ra-near{margin:0 0 8px;box-shadow:0 8px 20px -12px rgba(0,0,0,.45);border:2px solid #ffc93c}
+.learn .ra-turn.ra-near{grid-column:1/-1}
+.ra-bar[data-state=playing],.ra-bar[data-state=paused]{position:sticky;top:8px;z-index:4;box-shadow:0 8px 20px -14px rgba(0,0,0,.5)}
+.focus .ra-bar[data-state=playing],.focus .ra-bar[data-state=paused]{top:calc(4px + env(safe-area-inset-top))}
