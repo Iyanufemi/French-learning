@@ -4,6 +4,13 @@ Speak English, hear it in French, then practise saying it yourself.
 
 **Live site:** https://iyanufemi.github.io/French-learning/
 
+## Layout (v8 redesign)
+- **4 tabs**: Learn (Continue button, quests, Basics, the winding path map with stories and chat milestones), Practice (flashcards, Fix my mistakes, Basics), Talk (French chat and the daily coach), Me (stats, badges, settings, install button).
+- **Floating mic** opens Translate and starts listening straight away.
+- **Focus mode** hides the header and tabs during lessons, tests and stories; lessons end on a celebration screen with Ada.
+- **First visit**: a 4-step welcome (meet Ada, daily goal, tu/vous, microphone test and offline downloads).
+- Line icons and Ada are drawn in `js/icons.js`; first-visit flow in `js/welcome.js`.
+
 ## Features
 - 🎙 **Speak or type English** → French text + French voice
 - 🔎 **Tap any French word** to hear it and see its meaning

@@ -10,25 +10,70 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=7">
+<link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div>
-      <h1>Parle</h1>
-      <p>Say it in English. Hear it in French. Then say it yourself.</p>
+<header class="top">
+  <span class="logo">Parle</span>
+  <div class="topr">
+    <span class="pill" id="netBadge" hidden>Offline</span>
+    <span class="pill" id="streakBadge" title="Daily streak">0</span>
+    <button class="ring" id="xpRing" title="XP today" aria-label="XP today — open your path"><b>0</b></button>
+  </div>
+</header>
+
+<div class="content" id="content">
+
+  <!-- LEARN -->
+  <section class="view" id="v-path">
+    <div id="pathArea"></div>
+  </section>
+
+  <!-- PRACTICE -->
+  <section class="view" id="v-practice" hidden>
+    <h2 class="vh">Practice</h2>
+    <div id="practiceTop"></div>
+    <h3>Flashcards</h3>
+    <p class="sub" id="cardsSub"></p>
+    <div id="cardArea"></div>
+  </section>
+
+  <!-- TALK -->
+  <section class="view" id="v-talk" hidden>
+    <h2 class="vh">Talk</h2>
+    <div class="seg" role="tablist" id="talkSeg">
+      <button role="tab" data-talk="chat" aria-selected="true">Chat</button>
+      <button role="tab" data-talk="coach" aria-selected="false">Daily coach</button>
     </div>
-    <div class="topr">
-      <span class="streak" id="netBadge" hidden>📴 Offline</span>
-      <button class="ring" id="xpRing" title="XP today" aria-label="XP today"><b>0</b></button>
-      <span class="streak" id="streakBadge" title="Daily streak">🔥 0</span>
-      <button class="iconbtn" id="openSettings" aria-label="Settings">⚙</button>
+    <div id="talkChat">
+      <p class="sub" id="chatSub"></p>
+      <div id="chatArea"></div>
     </div>
-  </header>
+    <div id="talkCoach" hidden>
+      <p class="sub" id="coachSub"></p>
+      <div id="coachArea"></div>
+    </div>
+  </section>
+
+  <!-- ME -->
+  <section class="view" id="v-me" hidden>
+    <div class="mehead">
+      <div class="meava" id="meAva"></div>
+      <div><h2 class="vh" style="margin:0">Me</h2><p class="sub" id="meSub" style="margin:0"></p></div>
+      <button class="iconbtn2" id="openSettings" aria-label="Settings"></button>
+    </div>
+    <button class="btn ghost wide" id="installBtn" hidden>Install Parle on this phone</button>
+    <div class="stats" id="stats"></div>
+    <h3>Last 4 weeks</h3>
+    <div class="cal" id="cal"></div>
+    <p class="sub">Each square is a day. Blue means you practised; ice means a streak freeze saved it.</p>
+    <h3>Badges</h3>
+    <div class="badges" id="badges"></div>
+  </section>
 
   <!-- TRANSLATE -->
-  <section class="view" id="v-translate">
+  <section class="view" id="v-translate" hidden>
+    <div class="thead"><button class="link back" id="trBack">← Back</button><span>Translate</span></div>
     <main class="ticket">
       <section class="stub">
         <div class="lab"><span><b>EN</b>&nbsp; Your English</span><span id="count"></span></div>
@@ -36,7 +81,7 @@
         <div class="partial" id="partial" aria-live="polite"></div>
         <div class="row">
           <button class="mic" id="mic" aria-label="Start speaking">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           </button>
           <div class="status" id="status">Tap the red mic and speak in English.</div>
           <button class="btn" id="go">Translate</button>
@@ -52,7 +97,7 @@
         <p class="notes" id="notes"></p>
         <div class="ctrl">
           <button class="btn" id="play" disabled>▶ Hear it</button>
-          <button class="btn red" id="practice" disabled>🎙 Say it in French</button>
+          <button class="btn red" id="practice" disabled>Say it in French</button>
           <button class="btn ghost" id="copy" disabled>Copy</button>
         </div>
         <div class="score" id="score" hidden></div>
@@ -60,121 +105,79 @@
       </section>
     </main>
     <section class="hist">
-      <h2>Recent phrases <button class="link" id="clear">Clear</button></h2>
+      <h3>Recent phrases <button class="link" id="clear">Clear</button></h3>
       <ul id="list"></ul>
     </section>
   </section>
-
-  <!-- PATH -->
-  <section class="view" id="v-path" hidden>
-    <div class="panel">
-      <h2>Your path</h2>
-      <div id="pathArea"></div>
-    </div>
-  </section>
-
-  <!-- CHAT -->
-  <section class="view" id="v-chat" hidden>
-    <div class="panel">
-      <h2>Chat en français</h2>
-      <p class="sub" id="chatSub"></p>
-      <div id="chatArea"></div>
-    </div>
-  </section>
-
-  <!-- CARDS -->
-  <section class="view" id="v-cards" hidden>
-    <div class="panel">
-      <h2>Flashcards</h2>
-      <p class="sub" id="cardsSub"></p>
-      <div id="cardArea"></div>
-    </div>
-  </section>
-
-  <!-- COACH -->
-  <section class="view" id="v-coach" hidden>
-    <div class="panel">
-      <h2>Daily coach</h2>
-      <p class="sub" id="coachSub"></p>
-      <div id="coachArea"></div>
-    </div>
-  </section>
-
-  <!-- PROGRESS -->
-  <section class="view" id="v-progress" hidden>
-    <div class="panel">
-      <h2>Your progress</h2>
-      <div class="stats" id="stats"></div>
-      <h3>Last 4 weeks</h3>
-      <div class="cal" id="cal"></div>
-      <p class="sub">Each square is a day. Blue means you practised; ice means a streak freeze saved it.</p>
-      <h3>Badges</h3>
-      <div class="badges" id="badges"></div>
-    </div>
-  </section>
 </div>
 
+<button class="fab" id="fab" aria-label="Translate by voice"></button>
+
 <nav class="tabs" aria-label="Sections">
-  <button data-v="translate" aria-current="page"><span>🗣</span>Translate</button>
-  <button data-v="path"><span>🧭</span>Path</button>
-  <button data-v="cards"><span>🃏</span>Cards <em id="dueBadge" hidden></em></button>
-  <button data-v="chat"><span>💬</span>Chat</button>
-  <button data-v="coach"><span>☕</span>Coach</button>
-  <button data-v="progress"><span>📈</span>Stats</button>
+  <button data-v="path" aria-current="page"><span data-icon="home"></span>Learn</button>
+  <button data-v="practice"><span data-icon="cards"></span>Practice <em id="dueBadge" hidden></em></button>
+  <button data-v="talk"><span data-icon="talk"></span>Talk</button>
+  <button data-v="me"><span data-icon="me"></span>Me</button>
 </nav>
 
 <!-- SETTINGS -->
 <div class="sheet" id="settings" hidden>
   <div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="setTitle">
-    <h2 id="setTitle">Settings</h2>
-    <label class="fld">Translation engine
-      <select id="sEngine">
-        <option value="auto">Automatic — Claude if a key is saved, otherwise free</option>
-        <option value="free">Free (MyMemory)</option>
-        <option value="claude">Claude (needs your API key)</option>
-        <option value="offline">Offline only (on this device)</option>
-      </select>
-    </label>
-    <label class="fld">Claude API key
-      <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off">
-      <small>Saved only in this browser on this device and sent only to Anthropic. Get one at console.anthropic.com.</small>
-    </label>
-    <div class="fld">Offline mode
-      <small>Download these once on Wi-Fi. When you have no signal, Parle switches to them automatically.</small>
+    <div class="sethead"><h2 id="setTitle">Settings</h2><button class="iconbtn2" id="closeSettings" aria-label="Close settings"></button></div>
+
+    <details class="grp" open><summary>Learning</summary>
+      <label class="fld">Daily goal
+        <select id="sGoal"><option value="10">Casual — 10 XP a day</option><option value="20">Regular — 20 XP</option><option value="30">Serious — 30 XP</option><option value="50">Intense — 50 XP</option></select>
+      </label>
+      <label class="fld">How you address people
+        <select id="sFormal"><option value="vous">vous (polite)</option><option value="tu">tu (casual)</option></select>
+      </label>
+      <label class="fld chk"><input type="checkbox" id="sHearts"> Hearts in lessons (5 lives; lose one per mistake)</label>
+      <label class="fld chk"><input type="checkbox" id="sSound"> Sound effects and vibration</label>
+      <div class="fld">Daily reminder
+        <div class="ctrl" style="margin-top:0"><input type="time" id="sRemind" style="max-width:140px"><button class="btn ghost" id="addCal" type="button">Add to my calendar</button></div>
+        <small>Adds a daily event with an alert to your phone's calendar, so you get a reminder even when Parle is closed.</small>
+      </div>
+    </details>
+
+    <details class="grp"><summary>Voice and microphone</summary>
+      <label class="fld">French voice
+        <select id="sVoice"></select>
+      </label>
+      <label class="fld">Voice tone
+        <select id="sPitch"><option value="1">Natural</option><option value="1.25">Higher (more feminine)</option><option value="0.75">Deeper (more masculine)</option></select>
+        <small>For a real male or female voice on Android: phone Settings → Text-to-speech → Speech Services by Google ⚙ → Install voice data → French (France), then pick a voice.</small>
+      </label>
+      <label class="fld">Speaking speed
+        <select id="sRate"><option value="0.7">Slow</option><option value="0.85">A bit slow</option><option value="1">Normal</option></select>
+      </label>
+      <label class="fld">Your English accent (for the mic)
+        <select id="sAccent"><option value="en-GB">British / Nigerian English</option><option value="en-US">American English</option><option value="en-NG">Nigerian English (if supported)</option></select>
+      </label>
+      <div class="ctrl"><button class="btn ghost" id="testVoice" type="button">Test voice</button></div>
+    </details>
+
+    <details class="grp"><summary>Translation and Claude</summary>
+      <label class="fld">Translation engine
+        <select id="sEngine">
+          <option value="auto">Automatic — Claude if a key is saved, otherwise free</option>
+          <option value="free">Free (MyMemory)</option>
+          <option value="claude">Claude (needs your API key)</option>
+          <option value="offline">Offline only (on this device)</option>
+        </select>
+      </label>
+      <label class="fld">Claude API key
+        <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off">
+        <small>Saved only in this browser on this device and sent only to Anthropic. Get one at console.anthropic.com.</small>
+      </label>
+    </details>
+
+    <details class="grp" id="grpOffline"><summary>Offline mode</summary>
+      <small class="sub">Download these once on Wi-Fi. When you have no signal, Parle switches to them automatically.</small>
       <div id="offlinePanel"></div>
-    </div>
-    <label class="fld">How you address people
-      <select id="sFormal"><option value="vous">vous (polite)</option><option value="tu">tu (casual)</option></select>
-    </label>
-    <label class="fld">Your English accent (for the mic)
-      <select id="sAccent"><option value="en-GB">British / Nigerian English</option><option value="en-US">American English</option><option value="en-NG">Nigerian English (if supported)</option></select>
-    </label>
-    <label class="fld">French voice
-      <select id="sVoice"></select>
-    </label>
-    <label class="fld">Voice tone
-      <select id="sPitch"><option value="1">Natural</option><option value="1.25">Higher (more feminine)</option><option value="0.75">Deeper (more masculine)</option></select>
-      <small>For a real male or female voice on Android: phone Settings → Text-to-speech → Speech Services by Google ⚙ → Install voice data → French (France), then pick a voice.</small>
-    </label>
-    <label class="fld">Speaking speed
-      <select id="sRate"><option value="0.7">Slow</option><option value="0.85">A bit slow</option><option value="1">Normal</option></select>
-    </label>
-    <label class="fld">Daily goal
-      <select id="sGoal"><option value="10">Casual — 10 XP a day</option><option value="20">Regular — 20 XP</option><option value="30">Serious — 30 XP</option><option value="50">Intense — 50 XP</option></select>
-    </label>
-    <label class="fld chk"><input type="checkbox" id="sHearts"> Hearts in lessons (5 lives; lose one per mistake)</label>
-    <label class="fld chk"><input type="checkbox" id="sSound"> Sound effects</label>
-    <div class="fld">Daily reminder
-      <div class="ctrl" style="margin-top:0"><input type="time" id="sRemind" style="max-width:140px"><button class="btn ghost" id="addCal" type="button">📅 Add to my calendar</button></div>
-      <small>Adds a daily event with an alert to your phone's calendar, so you get a reminder even when Parle is closed.</small>
-    </div>
-    <div class="ctrl">
-      <button class="btn" id="saveSettings">Save</button>
-      <button class="btn ghost" id="closeSettings">Cancel</button>
-      <button class="btn ghost" id="testVoice">Test voice</button>
-    </div>
-    <details class="danger">
-      <summary>Backup and reset</summary>
+    </details>
+
+    <details class="grp"><summary>Backup and reset</summary>
       <p class="sub">Your phrases, cards and streak live in this browser. Copy a backup to move them to another device.</p>
       <div class="ctrl">
         <button class="btn ghost" id="exportData">Copy backup</button>
@@ -183,28 +186,35 @@
       </div>
       <textarea id="backupBox" hidden></textarea>
     </details>
+
+    <div class="ctrl savebar"><button class="btn big" id="saveSettings">Save</button></div>
   </div>
 </div>
 
+<!-- WELCOME (first visit) -->
+<div class="welcome" id="welcome" hidden></div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/store.js?v=7"></script>
-<script src="js/speech.js?v=7"></script>
-<script src="js/translate.js?v=7"></script>
-<script src="js/offline.js?v=7"></script>
-<script src="js/practice.js?v=7"></script>
-<script src="js/cards.js?v=7"></script>
-<script src="js/coach.js?v=7"></script>
-<script src="js/progress.js?v=7"></script>
-<script src="js/stages.js?v=7"></script>
-<script src="js/scenes.js?v=7"></script>
-<script src="js/path.js?v=7"></script>
-<script src="js/chat.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
-<script src="js/lesson.js?v=7"></script>
-<script src="js/stories.js?v=7"></script>
-<script src="js/numbers.js?v=7"></script>
-<script src="js/basics.js?v=7"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/icons.js?v=8"></script>
+<script src="js/store.js?v=8"></script>
+<script src="js/speech.js?v=8"></script>
+<script src="js/translate.js?v=8"></script>
+<script src="js/offline.js?v=8"></script>
+<script src="js/practice.js?v=8"></script>
+<script src="js/cards.js?v=8"></script>
+<script src="js/coach.js?v=8"></script>
+<script src="js/progress.js?v=8"></script>
+<script src="js/stages.js?v=8"></script>
+<script src="js/scenes.js?v=8"></script>
+<script src="js/path.js?v=8"></script>
+<script src="js/chat.js?v=8"></script>
+<script src="js/game.js?v=8"></script>
+<script src="js/lesson.js?v=8"></script>
+<script src="js/stories.js?v=8"></script>
+<script src="js/numbers.js?v=8"></script>
+<script src="js/basics.js?v=8"></script>
+<script src="js/welcome.js?v=8"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

@@ -19,10 +19,11 @@ window.Game = (() => {
       }
     } catch (e) {}
   }
+  const buzz = p => { if (S().sound !== false && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
   const sound = {
-    right: () => tone([[660, 0.12], [990, 0.18]]),
-    wrong: () => tone([[200, 0.18], [150, 0.25]], 'square', 0.06),
-    done: () => tone([[523, 0.12], [659, 0.12], [784, 0.12], [1046, 0.3]], 'triangle'),
+    right: () => { buzz(25); tone([[660, 0.12], [990, 0.18]]); },
+    wrong: () => { buzz([60, 40, 60]); tone([[200, 0.18], [150, 0.25]], 'square', 0.06); },
+    done: () => (buzz([30, 30, 60]), tone([[523, 0.12], [659, 0.12], [784, 0.12], [1046, 0.3]], 'triangle')),
     pop: () => tone([[880, 0.08]], 'triangle', 0.08)
   };
 
