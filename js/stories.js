@@ -115,6 +115,20 @@ window.STORIES = [
     ['When is the appointment?', ['3 pm', '10 am', '5 pm'], 0],
     ['What will Ada do tomorrow?', ['Go to the office', 'Work from home', 'Travel to Lyon'], 1]
   ]},
+  { id: 's11', after: 18, icon: '🕯️', title: 'La panne', en: 'The power cut', lines: [
+    ['', "C'était un soir d'hiver. Il faisait froid et il pleuvait.", 'It was a winter evening. It was cold and it was raining.'],
+    ['', "Ada lisait un livre quand, soudain, la lumière s'est éteinte.", 'Ada was reading a book when suddenly the lights went out.'],
+    ['Ada', 'Oh non ! Je ne vois rien !', "Oh no! I can't see anything!"],
+    ['', 'Elle a cherché son téléphone, mais la batterie était vide.', 'She looked for her phone, but the battery was dead.'],
+    ['', "Puis quelqu'un a frappé à la porte.", 'Then someone knocked at the door.'],
+    ['Voisine', "C'est moi, Madame Dupont ! J'ai des bougies !", "It's me, Madame Dupont! I have candles!"],
+    ['', 'Elles ont allumé les bougies et elles ont bu un thé ensemble.', 'They lit the candles and drank a tea together.'],
+    ['Ada', "Finalement, c'était une très bonne soirée !", 'In the end, it was a very good evening!']
+  ], questions: [
+    ['What was the weather like?', ['Hot and sunny', 'Cold and rainy', 'Snowy'], 1],
+    ['What was Ada doing when the lights went out?', ['Cooking', 'Reading a book', 'Sleeping'], 1],
+    ['What did the neighbour bring?', ['Candles', 'A torch', 'Food'], 0]
+  ]},
   { id: 's9', after: 20, icon: '🤔', title: 'La décision', en: 'The decision', lines: [
     ['', 'Ada reçoit une offre de travail au Canada.', 'Ada receives a job offer in Canada.'],
     ['Ada', "Si j'acceptais, nous devrions déménager.", 'If I accepted, we would have to move.'],
@@ -128,6 +142,20 @@ window.STORIES = [
     ['Where is the job offer?', ['Canada', 'France', 'Nigeria'], 0],
     ['Who would be alone in Lagos?', ['Tunde', "Ada's mother", 'Marc'], 1],
     ['What would the mother hate?', ['The food', 'The cold', 'The plane'], 1]
+  ]},
+  { id: 's12', after: 22, icon: '🍁', title: 'Le collègue de Montréal', en: 'The colleague from Montreal', lines: [
+    ['', "Lundi, un collègue qui vient de Montréal arrive dans l'équipe.", 'On Monday, a colleague who comes from Montreal joins the team.'],
+    ['Marc', "Ada, je te présente Julien, le géophysicien dont je t'ai parlé.", 'Ada, this is Julien, the geophysicist I told you about.'],
+    ['Julien', "Enchanté ! C'est toi qui travailles sur le champ en mer ?", 'Nice to meet you! Are you the one working on the offshore field?'],
+    ['Ada', "Oui, c'est le projet que je dirige depuis trois mois.", "Yes, it's the project I've been leading for three months."],
+    ['Julien', "Les données que j'ai vues sont impressionnantes.", "The data I've seen is impressive."],
+    ['Ada', 'Merci ! Le bureau où nous travaillons est au troisième étage. Viens, je te montre.', "Thanks! The office where we work is on the third floor. Come, I'll show you."],
+    ['Julien', "Au Québec, on dit « bienvenue » quand quelqu'un dit merci !", 'In Quebec, we say “bienvenue” when someone says thank you!'],
+    ['Ada', "C'est ce que j'aime avec le français : il y a toujours quelque chose à apprendre.", "That's what I love about French: there's always something to learn."]
+  ], questions: [
+    ['Where does Julien come from?', ['Paris', 'Montreal', 'Lagos'], 1],
+    ["What is Julien's job?", ['Geophysicist', 'Engineer', 'Doctor'], 0],
+    ['Which floor is the office on?', ['The first', 'The third', 'The fifth'], 1]
   ]},
   { id: 's10', after: 24, icon: '📊', title: 'La présentation', en: 'The presentation', lines: [
     ['', "Aujourd'hui, Ada présente son étude à la direction.", 'Today, Ada presents her study to management.'],
@@ -149,7 +177,7 @@ window.Stories = (() => {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const read = () => ((Store.data.path ||= { res: {} }).stories ||= {});
   const open = st => window.Path && Path.passed(st.after);
-  const PITCH = { '': 1, Ada: 1.15, Marc: 0.85, Chef: 0.8, Tunde: 0.8, Directrice: 1.05, Vendeur: 0.9, Agent: 1, 'Réceptionniste': 1.1, 'Secrétaire': 1.2 };
+  const PITCH = { '': 1, Ada: 1.15, Marc: 0.85, Chef: 0.8, Tunde: 0.8, Directrice: 1.05, Voisine: 1.25, Julien: 0.95, Vendeur: 0.9, Agent: 1, 'Réceptionniste': 1.1, 'Secrétaire': 1.2 };
 
   function play(id, box, exit) {
     const st = STORIES.find(x => x.id === id);
@@ -158,7 +186,7 @@ window.Stories = (() => {
     const draw = () => {
       const lines = st.lines.slice(0, shown + 1);
       box.innerHTML = `<div class="lhead"><button class="link back" id="sQuit">✕</button><div class="bar lbar"><i style="width:${Math.round((shown + 1 + Math.max(0, q)) / (st.lines.length + st.questions.length) * 100)}%"></i></div></div>
-        <div class="story"><div class="sicon">${st.icon}</div><h3>${esc(st.title)}</h3>
+        <div class="story"><div class="sicon">${Icon.book({ size: 30 })}</div><h3>${esc(st.title)}</h3>
         ${lines.map((l, k) => `<p class="sline ${l[0] ? 'said' : 'narr'}" data-k="${k}">${l[0] ? `<b>${esc(l[0])}</b>` : ''}<span>${esc(l[1])}</span><small class="sen" hidden>${esc(l[2])}</small><button class="link say1" data-s="${k}" aria-label="Hear">🔊</button></p>`).join('')}
         <p class="sub">Tap a line to see the English.</p></div><div class="lfoot" id="sFoot"></div>`;
       document.getElementById('sQuit').onclick = () => { Speech.stop && Speech.stop(); exit(); };
@@ -173,7 +201,7 @@ window.Stories = (() => {
       if (q >= st.questions.length) return done();
       const [qq, opts, a] = st.questions[q];
       box.innerHTML = `<div class="lhead"><button class="link back" id="sQuit">✕</button><div class="bar lbar"><i style="width:${Math.round((st.lines.length + q) / (st.lines.length + st.questions.length) * 100)}%"></i></div></div>
-        <div class="story"><div class="sicon">${st.icon}</div><p class="tq">${esc(qq)}</p><div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div></div><div class="lfoot" id="sFoot"></div>`;
+        <div class="story"><div class="sicon">${Icon.ada(70, "calm")}</div><p class="tq">${esc(qq)}</p><div class="opts">${opts.map((o, k) => `<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div></div><div class="lfoot" id="sFoot"></div>`;
       document.getElementById('sQuit').onclick = () => exit();
       box.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const ok = +b.dataset.k === a; if (ok) { right++; Game.right(); } else Game.wrong();

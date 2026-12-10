@@ -28,7 +28,11 @@ window.Progress = (() => {
     }
     document.getElementById('cal').innerHTML = cells;
     const g = Game.data();
-    document.getElementById('badges').innerHTML = Game.BADGES.map(([id, icon, name, desc]) => `<div class="badge ${g.badges[id] ? 'got' : ''}" title="${desc}"><span>${g.badges[id] ? icon : '🔒'}</span><b>${name}</b><small>${desc}</small></div>`).join('');
+    const ICO = { first: 'check', xp500: 'bolt', xp2000: 'bolt', streak3: 'flame', streak7: 'flame', streak30: 'flame', phr50: 'cards', lesson1: 'book', perfect: 'target', write100: 'pen',
+      stage1: 'home', stage8: 'talk', stage16: 'talk', stage24: 'me', scene: 'talk', story: 'book', fix25: 'fix', goal7: 'target', pattern: 'gear' };
+    const TINT = ['#2340c8', '#e5383b', '#16a35f', '#9a6a00', '#7b3fc4'];
+    document.getElementById('badges').innerHTML = Game.BADGES.map(([id, icon, name, desc], k) => { const got = g.badges[id], ic = Icon[ICO[id] || 'check'] || Icon.check;
+      return `<div class="badge ${got ? 'got' : ''}" title="${desc}"><span class="medal" style="--t:${got ? TINT[k % TINT.length] : 'var(--line)'}">${got ? ic({ size: 24, fill: ['flame', 'bolt'].includes(ICO[id]) ? '#fff' : undefined }) : Icon.lock({ size: 20 })}</span><b>${name}</b><small>${desc}</small></div>`; }).join('');
   }
   return { render };
 })();

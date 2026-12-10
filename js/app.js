@@ -84,6 +84,30 @@ window.App = (() => {
   $('en').addEventListener('input', count);
   $('en').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) translate(); });
   $('go').onclick = translate;
+  // Voice-note file → text (on-device Whisper) → translation
+  async function fromAudioFile(file) {
+    if (!file) return;
+    $('err').textContent = ''; $('en').value = ''; count();
+    const st = $('status');
+    try {
+      const text = await Offline.transcribeFile(file, 'en', m => st.textContent = m);
+      if (!text) { st.textContent = "I couldn't hear any words in that voice note."; return; }
+      $('en').value = text; count(); st.textContent = 'Voice note read — translating…';
+      await translate();
+    } catch (e) { st.textContent = 'Voice note not read.'; $('err').textContent = e.message; }
+  }
+  $('upFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; fromAudioFile(f); };
+  // A voice note shared to Parle from WhatsApp or Files (installed app) arrives via the service worker.
+  (async () => {
+    if (!/[?&]shared=1/.test(location.search) || !('caches' in window)) return;
+    try {
+      const c = await caches.open('parle-share'), r = await c.match('shared-audio');
+      history.replaceState(null, '', location.pathname + '#translate');
+      if (!r) return;
+      const blob = await r.blob(); await c.delete('shared-audio');
+      setTimeout(() => { go('translate'); fromAudioFile(blob); }, 300);
+    } catch (e) {}
+  })();
   $('play').onclick = () => cur && say(cur.fr);
   $('practice').onclick = e => cur && Practice.start(cur.fr, e.currentTarget, $('score'), s => { Store.addScore(cur, s); Store.markActive(); refreshBadges(); });
   $('copy').onclick = async () => { try { await navigator.clipboard.writeText(cur.fr); toast('Copied'); } catch (e) { toast('Copy blocked — select the text instead.'); } };
@@ -104,7 +128,7 @@ window.App = (() => {
   // ---------- Tabs ----------
   // Four tabs (Learn, Practice, Talk, Me) plus Translate, opened from the floating mic.
   let talkPane = 'chat', lastTab = 'path';
-  const ALIAS = { cards: 'practice', chat: 'talk', coach: 'talk', progress: 'me', learn: 'path' };
+  const ALIAS = { cards: 'practice', chat: 'talk', coach: 'talk', converse: 'talk', progress: 'me', learn: 'path' };
   const views = {
     path: () => Path.render(),
     practice: () => renderPractice(),
@@ -113,12 +137,13 @@ window.App = (() => {
     translate: () => setTimeout(() => $('en').focus({ preventScroll: true }), 50)
   };
   function go(v) {
-    if (v === 'chat' || v === 'coach') talkPane = v;
+    if (v === 'chat' || v === 'coach' || v === 'converse') talkPane = v;
     v = ALIAS[v] || v;
     if (!(v in views)) v = 'path';
     if (v !== 'translate') lastTab = v;
     document.body.classList.remove('focus');
     document.body.classList.toggle('on-translate', v === 'translate');
+    document.body.classList.toggle('fab-on', v === 'path' || v === 'me');
     document.querySelectorAll('.view').forEach(x => x.hidden = x.id !== 'v-' + v);
     document.querySelectorAll('.tabs button').forEach(b => { if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     views[v] && views[v]();
@@ -129,6 +154,10 @@ window.App = (() => {
   window.addEventListener('hashchange', () => go(location.hash.slice(1)));
   $('trBack').onclick = () => { setHash(lastTab); go(lastTab); };
   $('fab').innerHTML = Icon.mic({ size: 28 });
+  // Hide the floating mic while typing, so it never covers a Check or Send button above the keyboard.
+  let typingT = null;
+  document.addEventListener('focusin', e => { if (e.target.matches('input, textarea, select')) { clearTimeout(typingT); document.body.classList.add('typing'); } });
+  document.addEventListener('focusout', () => { typingT = setTimeout(() => document.body.classList.remove('typing'), 150); });
   $('fab').onclick = () => { setHash('translate'); go('translate'); if (Speech.canListen()) $('mic').click(); };
   document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = Icon[el.dataset.icon]({ size: 24 }));
   $('openSettings').innerHTML = Icon.gear({ size: 24 }); $('closeSettings').innerHTML = Icon.close({ size: 22 });
@@ -146,8 +175,8 @@ window.App = (() => {
   }
   function renderTalk() {
     document.querySelectorAll('#talkSeg button').forEach(b => b.setAttribute('aria-selected', b.dataset.talk === talkPane));
-    $('talkChat').hidden = talkPane !== 'chat'; $('talkCoach').hidden = talkPane !== 'coach';
-    if (talkPane === 'chat') Chat.render(); else Coach.render();
+    $('talkChat').hidden = talkPane !== 'chat'; $('talkCoach').hidden = talkPane !== 'coach'; $('talkConverse').hidden = talkPane !== 'converse';
+    if (talkPane === 'chat') Chat.render(); else if (talkPane === 'coach') Coach.render(); else Converse.render();
   }
   document.querySelectorAll('#talkSeg button').forEach(b => b.onclick = () => { talkPane = b.dataset.talk; renderTalk(); });
   function renderMe() {

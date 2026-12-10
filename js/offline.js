@@ -5,6 +5,7 @@ window.Offline = (() => {
   const MODEL = 'Xenova/opus-mt-en-fr';
   const st = () => (Store.data.offline ||= { model: false, sr: {} });
   let pipe = null, chromeTr = null, loading = null, asr = null, asrLoading = null;
+  const MODEL_FR_EN = 'Xenova/opus-mt-fr-en'; let pipeFr = null, chromeFrEn = null, loadingFr = null; // for conversation mode
   const ASR_MODEL = 'onnx-community/whisper-base'; // English + French speech-to-text, ≈77 MB
   const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 
@@ -87,14 +88,9 @@ window.Offline = (() => {
           stream.getTracks().forEach(t => t.stop());
           try {
             h.onPartial && h.onPartial('', 'Understanding what you said…', true);
-            const blob = new Blob(chunks, { type: rec.mimeType });
-            const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-            const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-            const audio = buf.getChannelData(0); ctx.close();
+            const audio = await decode16k(new Blob(chunks, { type: rec.mimeType }));
             if (audio.length < 16000 * 0.3) return done('');
-            const model = await loadWhisper();
-            const out = await model(audio, { language: lang.startsWith('fr') ? 'french' : 'english', task: 'transcribe', chunk_length_s: 30 });
-            done(String(out.text || '').replace(/\[.*?\]|\(.*?\)/g, '').trim());
+            done(await transcribe(audio, lang));
           } catch (e) { h.onError && h.onError('whisper'); done(''); }
         };
         rec.start();
@@ -102,6 +98,61 @@ window.Offline = (() => {
       } catch (e) { h.onError && h.onError('not-allowed'); done(''); }
     })();
     return { stop() { stopped = true; if (rec && rec.state === 'recording') rec.stop(); } };
+  }
+
+  // Any audio file or recording → mono 16 kHz samples (what Whisper expects). Works for .opus/.ogg (WhatsApp), .m4a, .mp3, .wav, .webm.
+  async function decode16k(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AC();
+    let buf;
+    try { buf = await ctx.decodeAudioData(await blob.arrayBuffer()); } finally { try { ctx.close(); } catch (e) {} }
+    const len = Math.ceil(buf.duration * 16000);
+    const off = new OfflineAudioContext(1, Math.max(1, len), 16000);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
+    const out = await off.startRendering();
+    return out.getChannelData(0);
+  }
+  async function transcribe(audio, lang, onProgress) {
+    const model = await loadWhisper(onProgress);
+    const out = await model(audio, { language: lang.startsWith('fr') ? 'french' : 'english', task: 'transcribe', chunk_length_s: 30, stride_length_s: 5 });
+    return String(out.text || '').replace(/\[.*?\]|\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+  }
+  // ---------- French → English (conversation mode) ----------
+  async function chromeFrEnStatus() {
+    if (!('Translator' in self)) return 'unavailable';
+    try { return await timed(Translator.availability({ sourceLanguage: 'fr', targetLanguage: 'en' })); } catch (e) { return 'unavailable'; }
+  }
+  async function loadFrEn(onProgress) {
+    if (pipeFr) return pipeFr; if (loadingFr) return loadingFr;
+    loadingFr = (async () => {
+      const T = await import(LIB); T.env.allowLocalModels = false; const files = {};
+      pipeFr = await T.pipeline('translation', MODEL_FR_EN, { dtype: 'q8', progress_callback: p => {
+        if (p.status === 'progress' && p.total) { files[p.file] = { loaded: p.loaded, total: p.total }; const a = Object.values(files), l = a.reduce((x, f) => x + f.loaded, 0), t = a.reduce((x, f) => x + f.total, 0); onProgress && onProgress(Math.min(99, Math.round(l / t * 100)), Math.round(l / 1e6)); } } });
+      st().modelFrEn = true; Store.save(); return pipeFr;
+    })();
+    try { return await loadingFr; } finally { loadingFr = null; }
+  }
+  async function readyFrEn() { return !!(chromeFrEn || pipeFr || st().modelFrEn) || (await chromeFrEnStatus()) === 'available'; }
+  async function toEnglish(fr) {
+    if (!chromeFrEn && (await chromeFrEnStatus()) === 'available') chromeFrEn = await Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en' });
+    if (chromeFrEn) return chromeFrEn.translate(fr);
+    if (!st().modelFrEn && !pipeFr) throw new Error('French → English offline translator not downloaded — Settings ⚙ → Offline mode.');
+    const p = await loadFrEn(), parts = [];
+    for (const s of Translate.split(fr, 200)) { const r = await p(s); parts.push(r[0].translation_text); }
+    return parts.join(' ');
+  }
+
+  // A voice-note file → text. onStatus(message) reports progress.
+  async function transcribeFile(file, lang, onStatus) {
+    if (!st().whisper && !asr && !online()) throw new Error('The voice-note reader (Whisper) isn’t downloaded yet — connect to Wi-Fi once.');
+    onStatus && onStatus('Reading the audio…');
+    let audio;
+    try { audio = await decode16k(file); } catch (e) { throw new Error('This audio format can’t be read on this phone. Try an .mp3, .m4a, .ogg/.opus or .wav file.'); }
+    const mins = audio.length / 16000 / 60;
+    if (mins > 15) throw new Error('That voice note is over 15 minutes — please trim it.');
+    onStatus && onStatus(st().whisper || asr ? `Listening to ${mins < 1 ? Math.round(mins * 60) + ' seconds' : mins.toFixed(1) + ' minutes'} of audio — this can take a little while…` : 'Downloading the voice-note reader (≈77 MB, once)…');
+    const text = await transcribe(audio, lang, (pc, mb) => onStatus && onStatus(`Downloading the voice-note reader… ${pc}% (${mb} MB) — only the first time`));
+    return text;
   }
 
   function sentences(text) { return (text.match(/[^.!?]+[.!?]*\s*/g) || [text]).map(s => s.trim()).filter(Boolean); }
@@ -158,6 +209,7 @@ window.Offline = (() => {
     box.innerHTML = row('ofTr', 'Translator (English → French)', 'Translates with no internet.')
       + row('ofEn', 'English microphone', 'Understands your English with no internet.')
       + row('ofFr', 'French microphone', 'Scores your French speaking with no internet.')
+      + row('ofFe', 'Translator (French → English)', 'For conversation mode with no internet.')
       + row('ofWh', 'Offline microphone (Whisper)', 'Works in any browser, including Chrome on Android. Understands English and French; it writes out your words a moment after you stop.')
       + `<div class="offrow"><div><b>French voice</b><small>Reads French aloud.</small><span class="offst" id="ofVoSt"></span></div></div>`;
 
@@ -197,6 +249,24 @@ window.Offline = (() => {
       }
     }
 
+    // French → English
+    { const s = document.getElementById('ofFeSt'), b = document.getElementById('ofFeBtn');
+      const cf = await chromeFrEnStatus();
+      if (cf === 'available' || pipeFr || st().modelFrEn) s.textContent = '✓ Ready offline' + (cf === 'available' ? ' (built into your browser)' : ' (≈107 MB saved on this device)');
+      else {
+        s.textContent = cf === 'downloadable' ? 'Not downloaded — small download built into your browser' : 'Not downloaded — about 107 MB, use Wi-Fi'; b.hidden = false;
+        b.onclick = async () => {
+          if (!online()) { s.textContent = 'Connect to Wi-Fi first.'; return; }
+          b.disabled = true;
+          try {
+            if (cf === 'downloadable' || cf === 'downloading') chromeFrEn = await Translator.create({ sourceLanguage: 'fr', targetLanguage: 'en', monitor(m) { m.addEventListener('downloadprogress', e => s.textContent = 'Downloading… ' + Math.round(e.loaded * 100) + '%'); } });
+            else await loadFrEn((pc, mb) => s.textContent = `Downloading… ${pc}% (${mb} MB)`);
+            s.textContent = '✓ Ready offline'; b.hidden = true;
+          } catch (e) { s.textContent = 'Download failed: ' + e.message; b.disabled = false; }
+        };
+      }
+    }
+
     // Whisper
     { const s = document.getElementById('ofWhSt'), b = document.getElementById('ofWhBtn');
       if (asr || st().whisper) s.textContent = '✓ Ready offline (≈77 MB saved on this device)';
@@ -222,5 +292,5 @@ window.Offline = (() => {
   function badge() { const b = document.getElementById('netBadge'); if (b) b.hidden = online(); }
   window.addEventListener('online', badge); window.addEventListener('offline', badge);
 
-  return { translate, ready, renderPanel, badge, packFor: key => st().sr[key] || null, online, whisperListen, hasWhisper: () => !!(asr || st().whisper) };
+  return { translate, ready, renderPanel, badge, packFor: key => st().sr[key] || null, online, whisperListen, transcribeFile, toEnglish, readyFrEn, decode16k, hasWhisper: () => !!(asr || st().whisper) };
 })();

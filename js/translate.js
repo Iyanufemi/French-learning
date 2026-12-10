@@ -86,6 +86,22 @@ English:
     return { fr: bits.join(' ').trim(), say: '', notes: 'Add a Claude key in Settings for pronunciation guides and tips.', words: [], engine: 'Free' };
   }
 
+  // French → English, for conversation mode. Returns plain English text.
+  async function toEnglish(fr) {
+    if (engine() === 'offline') return Offline.toEnglish(fr);
+    try {
+      if (engine() === 'claude') {
+        const t = await claude('Translate the French into natural English. Reply with the English only.', [{ role: 'user', content: fr }], 600);
+        return t.trim();
+      }
+      const bits = []; for (const c of split(fr, 400)) bits.push(await myMemory(c, 'fr|en'));
+      return bits.join(' ').trim();
+    } catch (e) {
+      if ((e instanceof TypeError || /fetch|network/i.test(e.message)) && await Offline.readyFrEn()) return Offline.toEnglish(fr);
+      throw e;
+    }
+  }
+
   async function toFrench(en, formal) {
     if (engine() === 'offline') return Offline.translate(en);
     try { return await onlineFrench(en, formal); }
@@ -115,5 +131,5 @@ English:
     return (wordCache[k] = m);
   }
 
-  return { engine, toFrench, wordMeaning, claude, parseJSON, split };
+  return { engine, toFrench, toEnglish, wordMeaning, claude, parseJSON, split };
 })();
