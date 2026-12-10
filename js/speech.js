@@ -79,6 +79,11 @@ window.Speech = (() => {
         const list = voices.length ? voices : loadVoices();
         const v = list.find(v => v.name === opts.voice) || list[0];
         if (v) u.voice = v;
+      } else if (u.lang.startsWith('en')) {
+        // Ada's English voice: prefer a British, on-device voice.
+        const en = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+        const score = v => (/en[-_]GB/i.test(v.lang) ? 4 : 0) + (v.localService ? 2 : 0) + (/natural|neural|google|premium|enhanced/i.test(v.name) ? 1 : 0);
+        const v = en.sort((a, b) => score(b) - score(a))[0]; if (v) u.voice = v;
       }
       u.onend = () => resolve();
       u.onerror = e => (e.error === 'interrupted' || e.error === 'canceled') ? resolve() : reject(e.error);

@@ -21,6 +21,7 @@ window.Path = (() => {
 
   function setFocus() { document.body.classList.toggle('focus', ['lesson', 'story', 'test'].includes(view.name)); document.body.classList.toggle('path-sub', view.name !== 'list'); }
   function render() {
+    ReadAloud.stop();
     setFocus();
     if (view.name === 'lesson' || view.name === 'story' || view.name === 'basics') return; // the lesson or story is drawing itself
     if (view.name === 'stage') return renderStage(view.id);
@@ -137,7 +138,7 @@ window.Path = (() => {
     const testsOpen = Lesson.lessonsDone(id) >= Lesson.PER_STAGE || TESTS.some(t => r[t.key] != null);
     area().innerHTML = `<button class="link back" id="pBack">← All stages</button>
       <h3 class="sth">Stage ${s.id} · ${esc(s.title)}</h3><p class="sub">${esc(s.en)} · level ${s.level}${passed(id) ? ' · <b class="okc">Passed ✓</b>' : ''}</p>
-      ${s.tip ? `<div class="tip">💡 ${esc(s.tip)}</div>` : ''}
+      ${s.tip ? `<div class="tipwrap" id="tipWrap"><div class="tip" id="tipText">💡 ${esc(s.tip)}</div></div>` : ''}
       ${Patterns.has(id) ? `<button class="pattern ${Patterns.done(id) ? 'pass' : ''}" id="ptOpen"><span>${Patterns.done(id) ? Icon.check({ size: 22 }) : '⚙︎'}</span><div><b>How it works: ${esc(Patterns.title(id))}</b><small>${Patterns.done(id) ? 'Done — practise again any time' : 'Start here: the rule behind this stage, then 8 quick drills'}</small></div></button>` : ''}
       <h3>Lessons</h3><div class="lessons">${[0, 1, 2].map(li => { const d = (((Store.data.path.lessons || {})[id]) || [])[li]; const openL = li === 0 || (((Store.data.path.lessons || {})[id]) || [])[li - 1] || d;
         return `<button class="lcard ${d ? 'pass' : ''}" data-l="${li}" ${openL ? '' : 'disabled'}><span>${d ? Icon.check({ size: 18 }) : openL ? li + 1 : Icon.lock({ size: 16 })}</span><b>Lesson ${li + 1}</b><small>${s.phrases.slice(li * 5, li * 5 + 5).length} phrases · ~5 min</small></button>`; }).join('')}</div>
@@ -152,7 +153,8 @@ window.Path = (() => {
     area().querySelectorAll('[data-p]').forEach(b => b.onclick = () => Practice.start(main(s.phrases[b.dataset.p][1]), b, document.getElementById('lsc' + b.dataset.p), sc => { Store.addScore(null, sc); Store.markActive(); App.refreshBadges(); }));
     area().querySelectorAll('[data-t]').forEach(b => b.onclick = () => startTest(id, b.dataset.t));
     area().querySelectorAll('[data-l]').forEach(b => b.onclick = () => openLesson(id, +b.dataset.l));
-    const pto = document.getElementById('ptOpen'); if (pto) pto.onclick = () => openPattern(id);
+    const pto = document.getElementById('ptOpen'); if (pto) pto.onclick = () => { ReadAloud.stop(); openPattern(id); };
+    const tw = document.getElementById('tipWrap'); if (tw) ReadAloud.bar(tw, () => [{ text: s.tip, el: document.getElementById('tipText') }], 'Listen to the tip');
     document.getElementById('addAll').onclick = e => {
       s.phrases.forEach(p => Store.addPhrase({ en: p[0], fr: main(p[1]), say: '', notes: alts(p[1]).length > 1 ? 'Also: ' + alts(p[1]).slice(1).join(' · ') : '', words: [] }));
       Store.markActive(); App.refreshBadges(); App.renderHist(); e.currentTarget.textContent = '✓ Added to your cards'; e.currentTarget.disabled = true;
