@@ -8,7 +8,8 @@ window.Store = (() => {
     days: {},             // 'YYYY-MM-DD': {actions:n}
     scores: [],           // recent practice scores (0-100)
     coach: { date: '', topic: '', messages: [] },
-    offline: { model: false, sr: {} }  // downloaded offline translator / speech packs
+    offline: { model: false, sr: {} },  // downloaded offline translator / speech packs
+    path: { res: {} }                   // learning path: best test scores per stage
   });
   let data = blank();
   try {
@@ -16,6 +17,7 @@ window.Store = (() => {
     if (raw) data = Object.assign(blank(), JSON.parse(raw));
     data.settings = Object.assign(blank().settings, data.settings);
     data.offline = Object.assign(blank().offline, data.offline);
+    data.path = Object.assign(blank().path, data.path);
   } catch (e) {}
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
@@ -66,6 +68,6 @@ window.Store = (() => {
     get data() { return data; }, save, today, addDays, markActive, streak, addPhrase, addScore,
     exportText() { return JSON.stringify(data); },
     importText(t) { const d = JSON.parse(t); if (!d || !Array.isArray(d.phrases)) throw new Error('bad'); data = Object.assign(blank(), d); save(); },
-    reset() { const keep = data.settings; data = blank(); data.settings = keep; save(); }
+    reset() { const keep = data.settings, off = data.offline; data = blank(); data.settings = keep; data.offline = off; save(); }
   };
 })();
