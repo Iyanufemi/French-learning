@@ -83,8 +83,8 @@ Reply ONLY with JSON: {"fr":"your reply in French","en":"English translation of 
       if (!Speech.canListen()) { document.getElementById('cErr').textContent = 'Voice input is not available in this browser — type instead.'; return; }
       btn.classList.add('on'); box.value = '';
       rec = Speech.listen('fr-FR', {
-        onPartial: (f, i) => { box.value = (f + ' ' + i).trim(); },
-        onDone: t => { rec = null; btn.classList.remove('on'); if (t) { box.value = t; send(); } }
+        onPartial: (f, i, status) => { if (status) box.placeholder = i; else box.value = (f + ' ' + i).trim(); },
+        onDone: t => { rec = null; btn.classList.remove('on'); box.placeholder = 'Répondez en français…'; if (t) { box.value = t; send(); } }
       });
     };
     if (!c.messages.length) turn('(Start the conversation: greet me and ask your first question about the topic.)', true);

@@ -3,14 +3,21 @@ window.Speech = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
 
-  function canListen() { return !!SR; }
+  function canListen() { return !!SR || !!(window.Offline && Offline.hasWhisper()); }
 
   // listen('en-GB' | 'fr-FR', {onPartial, onDone, onError}) → {stop()}
   // Uses the on-device pack when offline (or when the online service fails) if one is downloaded.
+  let wh = null;
   function listen(lang, h = {}, forceLocal) {
-    if (!SR) { h.onError && h.onError('unsupported'); return { stop() {} }; }
     stop();
     const pack = window.Offline && Offline.packFor(lang.slice(0, 2));
+    const whisper = window.Offline && Offline.hasWhisper();
+    // No browser pack: use Whisper when offline, when the online service failed, or when there's no speech API at all.
+    if (whisper && !pack && (!SR || forceLocal || !navigator.onLine)) {
+      const done = h.onDone; wh = Offline.whisperListen(lang, Object.assign({}, h, { onDone: t => { wh = null; done && done(t); } }));
+      return { stop };
+    }
+    if (!SR) { h.onError && h.onError('unsupported'); return { stop() {} }; }
     const local = !!pack && (forceLocal || !navigator.onLine);
     rec = new SR();
     rec.lang = local ? pack : lang;
@@ -30,14 +37,14 @@ window.Speech = (() => {
     };
     let retry = false;
     rec.onerror = e => {
-      if (!local && pack && (e.error === 'network' || e.error === 'service-not-allowed')) { retry = true; return; }
-      h.onError && h.onError(!pack && e.error === 'network' ? 'offline' : (e.error || 'error'));
+      if (!local && (pack || whisper) && (e.error === 'network' || e.error === 'service-not-allowed')) { retry = true; return; }
+      h.onError && h.onError(e.error === 'network' ? 'offline' : (e.error || 'error'));
     };
     rec.onend = () => { rec = null; if (retry && !finalText) { listen(lang, h, true); return; } h.onDone && h.onDone(finalText); };
     try { rec.start(); } catch (e) { h.onError && h.onError('start'); }
     return { stop };
   }
-  function stop() { if (rec) { try { rec.stop(); } catch (e) {} } }
+  function stop() { if (wh) wh.stop(); if (rec) { try { rec.stop(); } catch (e) {} } }
 
   // ---- French voice ----
   let voices = [];
