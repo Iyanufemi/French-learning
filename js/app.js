@@ -57,7 +57,7 @@ window.App = (() => {
       $('status').textContent = 'Saved to your cards. Now tap “Say it in French”.';
       say(r.fr);
     } catch (e) {
-      fr.textContent = 'Your French will appear here.';
+      fr.textContent = 'Your French will appear here.'; $('status').textContent = 'Translation didn’t work — see the message below.';
       $('err').textContent = e.status === 401 ? 'Your Claude key was rejected — check Settings.' : (!navigator.onLine && /fetch|network/i.test(e.message)) ? 'You’re offline. Download the offline translator in Settings ⚙ → Offline mode.' : 'Translation failed: ' + e.message;
     }
     $('go').disabled = false;

@@ -122,7 +122,7 @@ window.Offline = (() => {
     if (!st().model && !pipe) throw new Error('Offline translator not downloaded yet — go to Settings ⚙ → Offline mode.');
     const p = await loadModel();
     const parts = [];
-    for (const s of sentences(en)) { const r = await p(s); parts.push(r[0].translation_text); }
+    for (const s of Translate.split(en, 200)) { const r = await p(s); parts.push(r[0].translation_text); }
     return { fr: parts.join(' '), say: '', notes: 'Translated offline on this device.', words: [], engine: 'Offline' };
   }
 

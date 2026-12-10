@@ -60,14 +60,26 @@ English:
     return decode(j.responseData.translatedText || '');
   }
   function decode(t) { const el = document.createElement('textarea'); el.innerHTML = t; return el.value; }
-  function chunks(text) {
-    // MyMemory takes ~500 bytes per call: split on sentences.
-    const parts = text.match(/[^.!?]+[.!?]*\s*/g) || [text];
+  // Splits long text into pieces of at most `max` characters: at sentence ends first, then at commas,
+  // then between words — so text from the microphone (no punctuation) still fits the free translator's 500-character limit.
+  function split(text, max = 400) {
+    const pieces = [];
+    const cut = (t, seps) => {
+      t = t.trim(); if (!t) return;
+      if (t.length <= max) { pieces.push(t); return; }
+      if (seps.length) { const parts = t.split(seps[0]).filter(x => x.trim()); if (parts.length > 1) { parts.forEach(x => cut(x, seps.slice(1))); return; } return cut(t, seps.slice(1)); }
+      let cur = '';
+      for (const w of t.split(/\s+/)) { if ((cur + ' ' + w).trim().length > max && cur) { pieces.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+      if (cur) pieces.push(cur);
+    };
+    cut(text, [/(?<=[.!?…])\s+/, /(?<=[,;:])\s+/]);
+    // join small neighbours back together so each call carries a sensible chunk
     const out = []; let cur = '';
-    for (const p of parts) { if ((cur + p).length > 400 && cur) { out.push(cur); cur = p; } else cur += p; }
-    if (cur.trim()) out.push(cur);
+    for (const p of pieces) { if (cur && (cur + ' ' + p).length > max) { out.push(cur); cur = p; } else cur = (cur ? cur + ' ' : '') + p; }
+    if (cur) out.push(cur);
     return out;
   }
+  const chunks = text => split(text, 400);
   async function freeTranslate(en) {
     const bits = [];
     for (const c of chunks(en)) bits.push(await myMemory(c.trim(), 'en|fr'));
@@ -103,5 +115,5 @@ English:
     return (wordCache[k] = m);
   }
 
-  return { engine, toFrench, wordMeaning, claude, parseJSON };
+  return { engine, toFrench, wordMeaning, claude, parseJSON, split };
 })();

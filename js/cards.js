@@ -4,7 +4,9 @@ window.Cards = (() => {
   let queue = [], cur = null, shown = false, doneToday = 0;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function due() { const t = Store.today(); return Store.data.phrases.filter(p => p.fr && p.due <= t); }
+  // Very long texts (voice notes) stay in your history but aren't turned into flashcards.
+  const cardable = p => p.fr && p.en.split(/\s+/).length <= 20;
+  function due() { const t = Store.today(); return Store.data.phrases.filter(p => cardable(p) && p.due <= t); }
 
   function grade(p, g) {
     const t = Store.today();
@@ -20,7 +22,7 @@ window.Cards = (() => {
 
   function render() {
     const area = document.getElementById('cardArea'), sub = document.getElementById('cardsSub');
-    const total = Store.data.phrases.length;
+    const total = Store.data.phrases.filter(cardable).length;
     sub.textContent = total ? `${due().length} due today · ${total} cards in your deck` : '';
     if (!total) { area.innerHTML = '<div class="done"><div class="big">🃏</div><p>No cards yet. Every phrase you translate becomes a flashcard.</p></div>'; return; }
     if (!queue.length) queue = due();
@@ -28,7 +30,7 @@ window.Cards = (() => {
     if (!cur) {
       const next = Store.data.phrases.map(p => p.due).sort()[0];
       area.innerHTML = `<div class="done"><div class="big">🎉</div><p><b>All done for today.</b>${doneToday ? ` You reviewed ${doneToday} card${doneToday > 1 ? 's' : ''}.` : ''}</p><p class="sub">Next cards are due ${next === Store.addDays(Store.today(), 1) ? 'tomorrow' : 'on ' + esc(next)}.</p><button class="btn ghost" id="cramBtn">Review all anyway</button></div>`;
-      document.getElementById('cramBtn').onclick = () => { queue = Store.data.phrases.filter(p => p.fr).slice(); render(); };
+      document.getElementById('cramBtn').onclick = () => { queue = Store.data.phrases.filter(cardable).slice(); render(); };
       return;
     }
     area.innerHTML = `<div class="flash" id="flash">
