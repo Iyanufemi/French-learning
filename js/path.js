@@ -20,7 +20,7 @@ window.Path = (() => {
   const area = () => document.getElementById('pathArea');
 
   function render() {
-    if (view.name === 'lesson' || view.name === 'story') return; // the lesson or story is drawing itself
+    if (view.name === 'lesson' || view.name === 'story' || view.name === 'basics') return; // the lesson or story is drawing itself
     if (view.name === 'stage') return renderStage(view.id);
     if (view.name === 'test' && test) return renderTest();
     renderList();
@@ -33,6 +33,7 @@ window.Path = (() => {
     let html = `<div class="today"><div class="ring big" style="--p:${Math.round(Math.min(1, xpToday / g.goal) * 360)}deg"><b>${xpToday}</b><small>/${g.goal} XP</small></div>
       <div class="tq2"><b>Today's quests</b><ul class="quests">${qs.map(q => `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✅' : '◻️'} ${esc(q.label)}</span><i style="--w:${Math.round(q.n / q.target * 100)}%">${q.n}/${q.target}</i></li>`).join('')}</ul>
       <small class="sub">❄ ${g.freezes} streak freeze${g.freezes === 1 ? '' : 's'} saved · 🔥 ${Store.streak()}-day streak</small></div></div>
+      <div class="basics"><b>Basics</b><div>${[['abc', 'Aa', 'Alphabet'], ['sounds', 'ou', 'Sounds'], ['num', '1 2 3', 'Numbers']].map(b => `<button data-basic="${b[0]}"><span>${b[1]}</span>${b[2]}</button>`).join('')}</div></div>
       ${nm ? `<button class="scene fixbtn" id="fixM"><b>🩹 Fix my mistakes (${nm})</b><small>Practise the phrases you got wrong. +2 XP each.</small></button>` : ''}
       <div class="pathtop"><div><b>${done}</b> of ${STAGES.length} stages passed</div><div class="bar"><i style="width:${Math.round(done / STAGES.length * 100)}%"></i></div>
       <p class="sub">Pass the speaking, writing and listening tests (${PASS_MARK}% each) to open the next stage. The French chat opens in three levels along the way.</p></div><ol class="stages">`;
@@ -50,6 +51,7 @@ window.Path = (() => {
       if (c) html += `<li class="unlock ${passed(s.id) ? 'open' : ''}"><span>${passed(s.id) ? '💬' : '🔒'}</span><div><b>${esc(c.name)}</b>${passed(s.id) ? ' — open!' : ` — opens after stage ${s.id}`}<small>${esc(c.desc)}</small></div></li>`;
     }
     area().innerHTML = html + '</ol>';
+    area().querySelectorAll('[data-basic]').forEach(b => b.onclick = () => { view = { name: 'basics' }; Basics.open(b.dataset.basic, area(), () => { view = { name: 'list' }; render(); }); });
     const fx = document.getElementById('fixM');
     if (fx) fx.onclick = () => { view = { name: 'lesson' }; Lesson.startMistakes(area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); };
     area().querySelectorAll('[data-story]').forEach(b => b.onclick = () => {

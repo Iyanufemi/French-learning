@@ -38,6 +38,11 @@ Speak English, hear it in French, then practise saying it yourself.
 - **Voice tone**: Natural / Higher / Deeper; real male/female voices come from your phone's text-to-speech settings.
 - Everything works offline except Explain my answer and the Claude chat.
 
+## Basics (Path → Basics)
+- **Alphabet**: every letter's French name with a sound guide, accents (é, è, ç…), a *Spell it* tool (doubled letters read “deux L”) and a spelling game.
+- **Sounds**: 24 letter-group rules (ou, oi, nasals, ch, gn, silent endings, liaison…), a *Break down a word* tool and a *Build the word* game.
+- **Numbers**: 0–100 grid, 12 rules for building bigger numbers, a *Number builder* (any number up to 999 999 999 999, years, prices with a comma, phone numbers in pairs) with a step-by-step breakdown, and a listen-and-type game. Logic in `js/numbers.js`.
+
 ## Roadmap / to review
 - Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).
