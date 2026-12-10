@@ -136,3 +136,10 @@ textarea,input,select{width:100%;border:1px solid var(--line);background:var(--s
 
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%)}
+
+/* Offline panel */
+.offrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-weight:400}
+.offrow b{display:block;font-weight:700}
+.offrow small{display:block}
+.offst{display:block;font-size:13px;font-weight:600;color:var(--blue);margin-top:2px}
+.offrow .btn{flex:none}

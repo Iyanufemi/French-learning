@@ -5,6 +5,7 @@ window.Translate = (() => {
 
   function engine() {
     const e = s().engine;
+    if (e === 'offline' || !navigator.onLine) return 'offline';
     if (e === 'claude') return 'claude';
     if (e === 'free') return 'free';
     return s().key ? 'claude' : 'free';
@@ -74,6 +75,15 @@ English:
   }
 
   async function toFrench(en, formal) {
+    if (engine() === 'offline') return Offline.translate(en);
+    try { return await onlineFrench(en, formal); }
+    catch (e) {
+      // Lost signal mid-request: fall back to the offline translator if it's downloaded.
+      if ((e instanceof TypeError || /fetch|network/i.test(e.message)) && await Offline.ready()) return Offline.translate(en);
+      throw e;
+    }
+  }
+  async function onlineFrench(en, formal) {
     if (engine() === 'claude') {
       try { return await claudeTranslate(en, formal); }
       catch (e) {
@@ -88,6 +98,7 @@ English:
   async function wordMeaning(fr) {
     const k = fr.toLowerCase();
     if (wordCache[k]) return wordCache[k];
+    if (!navigator.onLine) throw new Error('needs internet');
     const m = await myMemory(fr, 'fr|en');
     return (wordCache[k] = m);
   }

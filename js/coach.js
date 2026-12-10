@@ -30,7 +30,8 @@ window.Coach = (() => {
 
   function render() {
     const area = document.getElementById('coachArea'), sub = document.getElementById('coachSub');
-    if (Store.data.settings.key) renderChat(area, sub); else renderDaily(area, sub);
+    if (Store.data.settings.key && navigator.onLine) renderChat(area, sub);
+    else { renderDaily(area, sub); if (Store.data.settings.key) sub.textContent = 'You’re offline, so Camille can’t chat right now. Here are three phrases for today instead.'; }
   }
 
   // ---------- Free: phrases of the day ----------

@@ -7,13 +7,15 @@ window.Store = (() => {
     phrases: [],          // {id,en,fr,say,notes,words,created,box,due,reviews,best}
     days: {},             // 'YYYY-MM-DD': {actions:n}
     scores: [],           // recent practice scores (0-100)
-    coach: { date: '', topic: '', messages: [] }
+    coach: { date: '', topic: '', messages: [] },
+    offline: { model: false, sr: {} }  // downloaded offline translator / speech packs
   });
   let data = blank();
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) data = Object.assign(blank(), JSON.parse(raw));
     data.settings = Object.assign(blank().settings, data.settings);
+    data.offline = Object.assign(blank().offline, data.offline);
   } catch (e) {}
 
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }

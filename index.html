@@ -20,6 +20,7 @@
       <p>Say it in English. Hear it in French. Then say it yourself.</p>
     </div>
     <div class="topr">
+      <span class="streak" id="netBadge" hidden>📴 Offline</span>
       <span class="streak" id="streakBadge" title="Daily streak">🔥 0</span>
       <button class="iconbtn" id="openSettings" aria-label="Settings">⚙</button>
     </div>
@@ -109,12 +110,17 @@
         <option value="auto">Automatic — Claude if a key is saved, otherwise free</option>
         <option value="free">Free (MyMemory)</option>
         <option value="claude">Claude (needs your API key)</option>
+        <option value="offline">Offline only (on this device)</option>
       </select>
     </label>
     <label class="fld">Claude API key
       <input type="password" id="sKey" placeholder="sk-ant-…" autocomplete="off">
       <small>Saved only in this browser on this device and sent only to Anthropic. Get one at console.anthropic.com.</small>
     </label>
+    <div class="fld">Offline mode
+      <small>Download these once on Wi-Fi. When you have no signal, Parle switches to them automatically.</small>
+      <div id="offlinePanel"></div>
+    </div>
     <label class="fld">How you address people
       <select id="sFormal"><option value="vous">vous (polite)</option><option value="tu">tu (casual)</option></select>
     </label>
@@ -150,6 +156,7 @@
 <script src="js/store.js"></script>
 <script src="js/speech.js"></script>
 <script src="js/translate.js"></script>
+<script src="js/offline.js"></script>
 <script src="js/practice.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/coach.js"></script>

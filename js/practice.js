@@ -66,11 +66,11 @@ window.Practice = (() => {
     let heardLive = '';
     active = Speech.listen('fr-FR', {
       onPartial: (f, i) => { heardLive = (f + ' ' + i).trim(); scoreEl.innerHTML = '<span class="spin"></span>' + esc(heardLive || 'Listening…'); },
-      onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') scoreEl.textContent = 'Microphone blocked. Allow mic access for this site in your browser settings.'; },
+      onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') scoreEl.textContent = 'Microphone blocked. Allow mic access for this site in your browser settings.'; if (e === 'offline') scoreEl.textContent = 'Speaking practice needs internet unless you download the French mic pack in Settings ⚙.'; },
       onDone: heard => {
         active = null; btn.textContent = label; btn.classList.remove('on');
         heard = heard || heardLive;
-        if (!heard) { scoreEl.textContent = "I didn't catch anything. Tap and try again."; return; }
+        if (!heard) { if (!/needs internet|blocked/.test(scoreEl.textContent)) scoreEl.textContent = "I didn't catch anything. Tap and try again."; return; }
         const res = compare(target, heard);
         render(scoreEl, res, heard);
         onScore && onScore(res.score);
