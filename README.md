@@ -11,7 +11,17 @@ Speak English, hear it in French, then practise saying it yourself.
 - 🃏 **Flashcards** — every phrase becomes a card, reviewed with spaced repetition
 - ☕ **Daily coach** — a short spoken conversation with "Camille" (needs a Claude key); otherwise 3 phrases of the day
 - 🔥 **Streak and progress** — days practised, phrases learned, speaking score
-- 📱 Installable on your phone (Add to Home Screen) and works offline for review
+- 📱 Installable on your phone (Add to Home Screen)
+- 📴 **Offline mode** — download the translator and mic packs once on Wi-Fi; with no signal, Parle switches to them automatically
+
+## Offline mode (Settings ⚙ → Offline mode)
+| Part | How it works offline | Download |
+|---|---|---|
+| Translator | Chrome's built-in translator if your browser has it, otherwise the OPUS-MT English→French model running on your device (transformers.js) | small (Chrome) or ≈110 MB |
+| English & French mic | The browser's on-device speech recognition (Chrome 139+, Edge) | one pack per language |
+| French voice | Your phone's own French voice (Android: Settings → Text-to-speech → download French) | from your phone |
+| Flashcards, progress, phrases of the day | Always offline | — |
+| Daily coach chat, pronunciation guides, word meanings for new phrases | Need internet (Claude) | — |
 
 ## Translation engines (Settings ⚙)
 - **Free** — MyMemory, no sign-up. Plain translation only.
@@ -29,6 +39,8 @@ Voice input uses the browser's speech recognition: Chrome, Edge, Android and Saf
 | `js/store.js` | Saves phrases, cards, streak and settings in the browser |
 | `js/speech.js` | Microphone and French voice |
 | `js/translate.js` | Free and Claude translation |
+| `js/offline.js` | Offline translator and speech packs |
+| `sw.js` | Keeps the app, and the offline translator's library (transformers.js 4.3.2 from jsDelivr), on your device |
 | `js/practice.js` | Speaking score |
 | `js/cards.js` | Flashcards |
 | `js/coach.js` | Daily coach |

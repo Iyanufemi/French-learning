@@ -38,7 +38,7 @@ window.App = (() => {
     if (hit) { card.querySelector('span').textContent = '— ' + hit.en + (hit.fr.trim().split(/\s+/).length > 1 ? ` (in “${hit.fr}”)` : ''); return; }
     card.querySelector('span').textContent = '— looking up…';
     try { card.querySelector('span').textContent = '— ' + await Translate.wordMeaning(raw); }
-    catch (er) { card.querySelector('span').textContent = '— could not look this up'; }
+    catch (er) { card.querySelector('span').textContent = navigator.onLine ? '— could not look this up' : '— meaning needs internet (saved phrases from Claude include it)'; }
   });
 
   async function translate() {
@@ -58,7 +58,7 @@ window.App = (() => {
       say(r.fr);
     } catch (e) {
       fr.textContent = 'Your French will appear here.';
-      $('err').textContent = e.status === 401 ? 'Your Claude key was rejected — check Settings.' : 'Translation failed: ' + e.message;
+      $('err').textContent = e.status === 401 ? 'Your Claude key was rejected — check Settings.' : (!navigator.onLine && /fetch|network/i.test(e.message)) ? 'You’re offline. Download the offline translator in Settings ⚙ → Offline mode.' : 'Translation failed: ' + e.message;
     }
     $('go').disabled = false;
   }
@@ -72,11 +72,11 @@ window.App = (() => {
     setMic(true); $('status').textContent = 'Listening… tap again when you finish.';
     listening = Speech.listen(S().accent, {
       onPartial: (f, i) => { $('en').value = f; $('partial').textContent = i; count(); },
-      onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') $('status').textContent = 'Microphone blocked — allow it for this site in your browser settings.'; },
+      onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') $('status').textContent = 'Microphone blocked — allow it for this site in your browser settings.'; if (e === 'offline') $('status').textContent = 'The mic needs internet — download the offline packs in Settings ⚙, or type instead.'; },
       onDone: t => {
         listening = null; setMic(false); $('partial').textContent = '';
         if (t) { $('en').value = t; count(); translate(); }
-        else if (!/blocked/.test($('status').textContent)) $('status').textContent = "I didn't catch anything. Tap the mic and try again.";
+        else if (!/blocked|needs internet/.test($('status').textContent)) $('status').textContent = "I didn't catch anything. Tap the mic and try again.";
       }
     });
   };
@@ -129,7 +129,7 @@ window.App = (() => {
   function openSettings() {
     const s = S();
     $('sEngine').value = s.engine; $('sKey').value = s.key; $('sFormal').value = s.formal; $('sAccent').value = s.accent; $('sRate').value = String(s.rate);
-    fillVoices(); $('backupBox').hidden = true; $('settings').hidden = false;
+    fillVoices(); $('backupBox').hidden = true; $('settings').hidden = false; Offline.renderPanel();
   }
   $('openSettings').onclick = openSettings;
   $('closeSettings').onclick = () => $('settings').hidden = true;
@@ -150,7 +150,9 @@ window.App = (() => {
 
   // ---------- Start ----------
   if (!Speech.canListen()) { $('status').textContent = 'Type your English, then tap Translate. (Voice works in Chrome, Edge and Safari.)'; }
-  renderHist(); refreshBadges(); go(location.hash.slice(1));
+  renderHist(); refreshBadges(); go(location.hash.slice(1)); Offline.badge();
+  window.addEventListener('online', () => { if (!$('v-coach').hidden) Coach.render(); });
+  window.addEventListener('offline', () => { if (!$('v-coach').hidden) Coach.render(); });
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   return { say, refreshBadges, renderHist, toast };

@@ -6,11 +6,15 @@ window.Speech = (() => {
   function canListen() { return !!SR; }
 
   // listen('en-GB' | 'fr-FR', {onPartial, onDone, onError}) → {stop()}
-  function listen(lang, h = {}) {
+  // Uses the on-device pack when offline (or when the online service fails) if one is downloaded.
+  function listen(lang, h = {}, forceLocal) {
     if (!SR) { h.onError && h.onError('unsupported'); return { stop() {} }; }
     stop();
+    const pack = window.Offline && Offline.packFor(lang.slice(0, 2));
+    const local = !!pack && (forceLocal || !navigator.onLine);
     rec = new SR();
-    rec.lang = lang;
+    rec.lang = local ? pack : lang;
+    if (local) rec.processLocally = true;
     rec.interimResults = true;
     rec.continuous = true;
     rec.maxAlternatives = 1;
@@ -24,8 +28,12 @@ window.Speech = (() => {
       }
       h.onPartial && h.onPartial(finalText, interim);
     };
-    rec.onerror = e => { h.onError && h.onError(e.error || 'error'); };
-    rec.onend = () => { rec = null; h.onDone && h.onDone(finalText); };
+    let retry = false;
+    rec.onerror = e => {
+      if (!local && pack && (e.error === 'network' || e.error === 'service-not-allowed')) { retry = true; return; }
+      h.onError && h.onError(!pack && e.error === 'network' ? 'offline' : (e.error || 'error'));
+    };
+    rec.onend = () => { rec = null; if (retry && !finalText) { listen(lang, h, true); return; } h.onDone && h.onDone(finalText); };
     try { rec.start(); } catch (e) { h.onError && h.onError('start'); }
     return { stop };
   }
