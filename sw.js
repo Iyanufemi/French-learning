@@ -1,5 +1,5 @@
 // Parle — offline support: network first, cached copy when offline. Bump VERSION when files change.
-const VERSION = 'parle-v3';
+const VERSION = 'parle-v4';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/store.js', 'js/speech.js', 'js/translate.js', 'js/offline.js', 'js/practice.js', 'js/cards.js', 'js/coach.js', 'js/progress.js', 'js/app.js', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== 'parle-lib').map(k => caches.delete(k)))).then(() => self.clients.claim())); });

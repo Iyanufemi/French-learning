@@ -65,7 +65,7 @@ window.Practice = (() => {
     scoreEl.hidden = false; scoreEl.innerHTML = '<span class="spin"></span>Listening — say it in French, then tap Stop.';
     let heardLive = '';
     active = Speech.listen('fr-FR', {
-      onPartial: (f, i) => { heardLive = (f + ' ' + i).trim(); scoreEl.innerHTML = '<span class="spin"></span>' + esc(heardLive || 'Listening…'); },
+      onPartial: (f, i, status) => { const t = (f + ' ' + i).trim(); if (!status) heardLive = t; scoreEl.innerHTML = '<span class="spin"></span>' + esc(t || 'Listening…'); },
       onError: e => { if (e === 'not-allowed' || e === 'service-not-allowed') scoreEl.textContent = 'Microphone blocked. Allow mic access for this site in your browser settings.'; if (e === 'offline') scoreEl.textContent = 'Speaking practice needs internet unless you download the French mic pack in Settings ⚙.'; },
       onDone: heard => {
         active = null; btn.textContent = label; btn.classList.remove('on');

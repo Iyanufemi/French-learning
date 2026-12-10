@@ -18,7 +18,7 @@ Speak English, hear it in French, then practise saying it yourself.
 | Part | How it works offline | Download |
 |---|---|---|
 | Translator | Chrome's built-in translator if your browser has it, otherwise the OPUS-MT English→French model running on your device (transformers.js) | small (Chrome) or ≈110 MB |
-| English & French mic | The browser's on-device speech recognition (Chrome 139+, Edge) | one pack per language |
+| English & French mic | The browser's on-device speech recognition (desktop Chrome 139+, Edge) where offered; everywhere else (including Chrome on Android) the Whisper base model running on your device | one pack per language, or ≈77 MB for Whisper |
 | French voice | Your phone's own French voice (Android: Settings → Text-to-speech → download French) | from your phone |
 | Flashcards, progress, phrases of the day | Always offline | — |
 | Daily coach chat, pronunciation guides, word meanings for new phrases | Need internet (Claude) | — |

@@ -4,7 +4,8 @@
 window.Offline = (() => {
   const MODEL = 'Xenova/opus-mt-en-fr';
   const st = () => (Store.data.offline ||= { model: false, sr: {} });
-  let pipe = null, chromeTr = null, loading = null;
+  let pipe = null, chromeTr = null, loading = null, asr = null, asrLoading = null;
+  const ASR_MODEL = 'onnx-community/whisper-base'; // English + French speech-to-text, ≈77 MB
   const LIB = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
 
   const online = () => navigator.onLine;
@@ -46,6 +47,61 @@ window.Offline = (() => {
       return pipe;
     })();
     try { return await loading; } finally { loading = null; }
+  }
+
+  // ---------- Whisper: on-device speech recognition for any browser ----------
+  async function loadWhisper(onProgress) {
+    if (asr) return asr;
+    if (asrLoading) return asrLoading;
+    asrLoading = (async () => {
+      const T = await import(LIB);
+      T.env.allowLocalModels = false;
+      const files = {};
+      asr = await T.pipeline('automatic-speech-recognition', ASR_MODEL, {
+        dtype: 'q8',
+        progress_callback: p => {
+          if (p.status === 'progress' && p.total) {
+            files[p.file] = { loaded: p.loaded, total: p.total };
+            const all = Object.values(files), l = all.reduce((a, f) => a + f.loaded, 0), t = all.reduce((a, f) => a + f.total, 0);
+            onProgress && onProgress(Math.min(99, Math.round(l / t * 100)), Math.round(l / 1e6));
+          }
+        }
+      });
+      st().whisper = true; Store.save();
+      return asr;
+    })();
+    try { return await asrLoading; } finally { asrLoading = null; }
+  }
+
+  // Records until stop(), then transcribes on the device. Same handlers as Speech.listen.
+  function whisperListen(lang, h = {}) {
+    let rec = null, stream = null, chunks = [], stopped = false;
+    const done = t => h.onDone && h.onDone(t || '');
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+        if (stopped) { stream.getTracks().forEach(t => t.stop()); return done(''); }
+        rec = new MediaRecorder(stream);
+        rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+        rec.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          try {
+            h.onPartial && h.onPartial('', 'Understanding what you said…', true);
+            const blob = new Blob(chunks, { type: rec.mimeType });
+            const ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+            const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+            const audio = buf.getChannelData(0); ctx.close();
+            if (audio.length < 16000 * 0.3) return done('');
+            const model = await loadWhisper();
+            const out = await model(audio, { language: lang.startsWith('fr') ? 'french' : 'english', task: 'transcribe', chunk_length_s: 30 });
+            done(String(out.text || '').replace(/\[.*?\]|\(.*?\)/g, '').trim());
+          } catch (e) { h.onError && h.onError('whisper'); done(''); }
+        };
+        rec.start();
+        h.onPartial && h.onPartial('', 'Listening (offline)… tap again when you finish.', true);
+      } catch (e) { h.onError && h.onError('not-allowed'); done(''); }
+    })();
+    return { stop() { stopped = true; if (rec && rec.state === 'recording') rec.stop(); } };
   }
 
   function sentences(text) { return (text.match(/[^.!?]+[.!?]*\s*/g) || [text]).map(s => s.trim()).filter(Boolean); }
@@ -102,6 +158,7 @@ window.Offline = (() => {
     box.innerHTML = row('ofTr', 'Translator (English → French)', 'Translates with no internet.')
       + row('ofEn', 'English microphone', 'Understands your English with no internet.')
       + row('ofFr', 'French microphone', 'Scores your French speaking with no internet.')
+      + row('ofWh', 'Offline microphone (Whisper)', 'Works in any browser, including Chrome on Android. Understands English and French; it writes out your words a moment after you stop.')
       + `<div class="offrow"><div><b>French voice</b><small>Reads French aloud.</small><span class="offst" id="ofVoSt"></span></div></div>`;
 
     // Translator
@@ -128,7 +185,7 @@ window.Offline = (() => {
       const pick = await srPick(key);
       if (pick.status === 'available') { st().sr[key] = pick.lang; Store.save(); }
       s.textContent = label(pick.status) + (pick.status === 'available' ? ` (${pick.lang})` : '');
-      if (pick.status === 'unsupported' || pick.status === 'unavailable') s.textContent += ' — the mic will need internet. Try Chrome 139+ or Edge.';
+      if (pick.status === 'unsupported' || pick.status === 'unavailable') s.textContent += ' — use the Offline microphone (Whisper) below instead.';
       if (pick.status === 'downloadable') {
         b.hidden = false;
         b.onclick = async () => {
@@ -136,6 +193,21 @@ window.Offline = (() => {
           try { const ok = await srInstall(pick.lang); if (ok === false) throw new Error('declined');
             st().sr[key] = pick.lang; Store.save(); s.textContent = `✓ Ready offline (${pick.lang})`; b.hidden = true;
           } catch (e) { s.textContent = 'Download failed — try again on Wi-Fi.'; b.disabled = false; }
+        };
+      }
+    }
+
+    // Whisper
+    { const s = document.getElementById('ofWhSt'), b = document.getElementById('ofWhBtn');
+      if (asr || st().whisper) s.textContent = '✓ Ready offline (≈77 MB saved on this device)';
+      else if (!window.MediaRecorder || !navigator.mediaDevices) s.textContent = 'Not possible in this browser.';
+      else {
+        s.textContent = 'Not downloaded — about 77 MB, use Wi-Fi'; b.hidden = false;
+        b.onclick = async () => {
+          if (!online()) { s.textContent = 'Connect to Wi-Fi first.'; return; }
+          b.disabled = true;
+          try { await loadWhisper((pc, mb) => s.textContent = `Downloading… ${pc}% (${mb} MB)`); s.textContent = '✓ Ready offline (≈77 MB saved on this device)'; b.hidden = true; }
+          catch (e) { s.textContent = 'Download failed: ' + e.message; b.disabled = false; }
         };
       }
     }
@@ -150,5 +222,5 @@ window.Offline = (() => {
   function badge() { const b = document.getElementById('netBadge'); if (b) b.hidden = online(); }
   window.addEventListener('online', badge); window.addEventListener('offline', badge);
 
-  return { translate, ready, renderPanel, badge, packFor: key => st().sr[key] || null, online };
+  return { translate, ready, renderPanel, badge, packFor: key => st().sr[key] || null, online, whisperListen, hasWhisper: () => !!(asr || st().whisper) };
 })();
