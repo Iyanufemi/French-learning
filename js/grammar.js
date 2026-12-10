@@ -80,8 +80,8 @@ window.Grammar = (() => {
       <div class="conj">${rows.map(r => `<button class="crow" data-say="${esc(r.full)}"><span class="cp">${esc(r.person)}</span><span class="cf">${r.end || r.stem !== r.full ? `${esc(r.pre || '')}<b>${esc(r.stem)}</b><i>${esc(r.end)}</i>` : esc(r.full)}</span>${r.group !== null ? `<span class="same" style="background:${cols[r.group]}">same sound</span>` : ''}</button>`).join('')}</div>
       ${anySame ? '<p class="tip">The forms marked <b>same sound</b> are spelled differently but pronounced exactly the same — the endings are silent. In speech, this tense has far fewer forms than the table suggests.</p>' : ''}
       <div class="ctrl"><button class="btn red" id="vQuiz">Quiz: conjugate (10)</button></div>`;
-    document.getElementById('vInf').onchange = e => { vSel.inf = e.target.value; drawVerbs(z); };
-    z.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { vSel.tense = b.dataset.t; drawVerbs(z); });
+    document.getElementById('vInf').onchange = e => { vSel.inf = e.target.value; drawVerbs(z); addReader(z); };
+    z.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { vSel.tense = b.dataset.t; drawVerbs(z); addReader(z); });
     z.querySelectorAll('[data-say]').forEach(b => b.onclick = () => say(b.dataset.say));
     document.getElementById('vQuiz').onclick = () => quiz('Conjugate', Array.from({ length: 10 }, () => {
       const v = pick(Verbs.LIST)[0], t = pick(['present', 'present', 'passe', 'imparfait', 'futur', 'conditionnel']), rows = Verbs.table(v, t), i = Math.random() * 6 | 0;
@@ -159,7 +159,7 @@ window.Grammar = (() => {
       <div class="blocks">${B.map(b => `<span class="blk ${b.r}"><b>${esc(b.t)}</b><small>${b.r}</small></span>`).join('')}</div>
       <p class="fr">${esc(text)}</p><div class="ctrl" style="margin-top:0"><button class="btn" id="wSay">▶ Hear it</button></div>
       ${notes.length ? `<ul class="notes2">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
-    const bind = (id, f) => { const el = document.getElementById(id); if (el) el.onchange = e => { f(e.target); drawOrder(z); }; };
+    const bind = (id, f) => { const el = document.getElementById(id); if (el) el.onchange = e => { f(e.target); drawOrder(z); addReader(z); }; };
     bind('wS', t => ws.s = +t.value); bind('wV', t => ws.v = TV[+t.value]); bind('wT', t => ws.t = ['present', 'passe', 'proche'][+t.value]);
     bind('wO', t => ws.o = +t.value); bind('wA', t => ws.a = +t.value); bind('wP', t => ws.pron = t.checked); bind('wN', t => ws.neg = t.checked);
     document.getElementById('wSay').onclick = () => say(text);
@@ -246,10 +246,10 @@ window.Grammar = (() => {
       if (ok) Game.right(); else Game.wrong();
       document.getElementById('pFb').innerHTML = `<div class="fb ${ok ? 'good' : 'bad'}"><b>${ok ? 'Oui !' : 'Pas tout à fait.'}</b><span>${esc(cur[5])}</span><button class="btn big" id="pNext">Continue</button></div>`;
       z.querySelectorAll('[data-f]').forEach(x => x.disabled = true);
-      document.getElementById('pNext').onclick = () => { past.push(cur[4] === 'imp' ? cur[2] : cur[3]); if (past.length === STORY.length - 1) Game.add(5, null); drawPast(z); };
+      document.getElementById('pNext').onclick = () => { past.push(cur[4] === 'imp' ? cur[2] : cur[3]); if (past.length === STORY.length - 1) Game.add(5, null); drawPast(z); addReader(z); };
     });
     const ps = document.getElementById('pSay'); if (ps) ps.onclick = () => say(STORY.map((s, k) => s[0] + (s[0].endsWith("'") ? '' : ' ') + (past[k] || '')).join(' ').replace(/\s+/g, ' '));
-    const pa = document.getElementById('pAgain'); if (pa) pa.onclick = () => { past = []; drawPast(z); };
+    const pa = document.getElementById('pAgain'); if (pa) pa.onclick = () => { past = []; drawPast(z); addReader(z); };
   }
 
   // ================= Spoken French =================
@@ -278,9 +278,65 @@ window.Grammar = (() => {
   function draw() {
     box.innerHTML = `<button class="link back" id="grBack">← Back</button><h3 class="sth">How French works</h3>
       <div class="seg scroll2" role="tablist">${TABS.map(([k, n]) => `<button role="tab" aria-selected="${tab === k}" data-gt="${k}">${n}</button>`).join('')}</div><div id="grZone"></div>`;
-    document.getElementById('grBack').onclick = () => exit();
-    box.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { tab = b.dataset.gt; draw(); });
-    ({ gender: drawGender, verbs: drawVerbs, order: drawOrder, cognates: drawCognates, past: drawPast, spoken: drawSpoken })[tab](document.getElementById('grZone'));
+    document.getElementById('grBack').onclick = () => { ReadAloud.stop(); exit(); };
+    box.querySelectorAll('[data-gt]').forEach(b => b.onclick = () => { ReadAloud.stop(); tab = b.dataset.gt; draw(); });
+    const z = document.getElementById('grZone');
+    ({ gender: drawGender, verbs: drawVerbs, order: drawOrder, cognates: drawCognates, past: drawPast, spoken: drawSpoken })[tab](z);
+    addReader(z);
+  }
+  // Read aloud: build what Ada says for the tool on screen, tied to the elements she highlights.
+  function addReader(z) {
+    const T = { gender: 'Listen: gender rules', verbs: 'Listen: this verb', order: 'Listen: this sentence', cognates: 'Listen: cognates', past: 'Listen: the two past tenses', spoken: 'Listen: spoken French' };
+    ReadAloud.bar(z, () => readSegs(z), T[tab]);
+  }
+  function readSegs(z) {
+    const segs = [], intro = z.querySelector('p.sub'), fr = t => ({ lang: 'fr', t });
+    if (intro && tab !== 'past') segs.push({ text: intro.textContent, el: intro });
+    if (tab === 'gender') {
+      const els = [...z.querySelectorAll('.rule')], rules = [...G_RULES.filter(r => r[1] === 'f'), ...G_RULES.filter(r => r[1] === 'm')];
+      rules.forEach((r, k) => {
+        const el = els[k];
+        segs.push({ text: `Words ending in « ${r[0]} » are ${r[2]} ${r[1] === 'f' ? 'feminine' : 'masculine'}.`, el });
+        r[3].forEach(e => segs.push({ parts: [fr(e)], el, repeat: true }));
+        if (r[4].length) segs.push({ text: `Exceptions: « ${r[4].join(' », « ')} ».`, el });
+      });
+    } else if (tab === 'verbs') {
+      const how = z.querySelector('.conj').previousElementSibling;
+      segs.push({ text: how.textContent, el: how });
+      const rows = [...z.querySelectorAll('.crow')];
+      rows.forEach(r => segs.push({ parts: [fr(r.dataset.say)], el: r, repeat: true }));
+      const same = rows.filter(r => r.querySelector('.same'));
+      if (same.length > 1) {
+        segs.push({ text: 'Now listen: these forms are spelled differently, but they sound exactly the same.', el: z.querySelector('.tip') });
+        same.forEach(r => segs.push({ parts: [fr(r.dataset.say)], el: r }));
+      }
+    } else if (tab === 'order') {
+      segs.push({ parts: [fr(z.querySelector('.fr').textContent)], el: z.querySelector('.blocks'), repeat: true });
+      z.querySelectorAll('.notes2 li').forEach(li => segs.push({ text: li.textContent, el: li }));
+    } else if (tab === 'cognates') {
+      const els = [...z.querySelectorAll('.rule')];
+      C_RULES.forEach((r, k) => {
+        const pairs = r[2].split(', ').map(x => x.split(' → ')).filter(p => p.length === 2);
+        segs.push({ text: pairs.map(p => `${p[0]} becomes « ${p[1].replace(/\(.*\)/, '').trim()} ».`).join(' '), el: els[k], repeat: true, repeatText: pairs[0][1].replace(/\(.*\)/, '').trim() });
+      });
+      FALSE.forEach((f, k) => segs.push({ text: `False friend: « ${f[1]} » means ${f[2]}, not ${f[0]}. For ${f[0]}, say « ${f[3]} ».`, el: els[C_RULES.length + k], repeat: true, repeatText: f[3] }));
+    } else if (tab === 'past') {
+      const rl = z.querySelectorAll('.rule');
+      segs.push({ text: 'The imparfait is the background: weather, descriptions, feelings, what was going on, and habits. For example: « il pleuvait », « j\'étais fatigué », « je dormais ».', el: rl[0] });
+      segs.push({ text: 'The passé composé is for the events: what happened, one after another. For example: « le téléphone a sonné », « j\'ai ouvert la porte ».', el: rl[1] });
+      const story = z.querySelector('.story2');
+      if (past.length === STORY.length - 1) {
+        segs.push({ text: 'Now the whole story.', el: story });
+        const full = STORY.map((s, k) => s[0] + (s[0].endsWith("'") ? '' : ' ') + (past[k] || '')).join(' ').replace(/\s+/g, ' ');
+        full.split(/(?<=\.)\s+/).forEach(sen => segs.push({ parts: [fr(sen)], el: story, repeat: true }));
+      } else segs.push({ text: 'Complete the story below, then listen again to hear it read in full.', el: story });
+    } else if (tab === 'spoken') {
+      const els = [...z.querySelectorAll('.rule')];
+      SPOKEN.forEach((s, k) => segs.push({ text: `Written: « ${s[0]} ». Spoken: « ${s[1].replace(/\(.*\)/, '').trim()} ». ${s[2]}`, el: els[k], repeat: true, repeatText: s[1].replace(/\(.*\)/, '').trim() }));
+      [['Tu parles anglais ?', 'everyday, with a rising voice'], ['Est-ce que tu parles anglais ?', 'neutral, safe everywhere'], ['Parles-tu anglais ?', 'formal, for writing and speeches']].forEach((q, k) =>
+        segs.push({ text: `« ${q[0]} » — ${q[1]}.`, el: els[SPOKEN.length + k], repeat: true, repeatText: q[0] }));
+    }
+    return segs;
   }
   function quiz(title, items) {
     document.body.classList.add('focus');

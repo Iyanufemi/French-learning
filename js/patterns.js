@@ -214,9 +214,13 @@ window.Patterns = (() => {
       <ul class="learn">${p.ex.map(e => `<li><div><b>${e}</b></div><div class="lbtn"><button class="btn ghost" data-say="${e.replace(/"/g, '&quot;')}" aria-label="Hear">▶</button></div></li>`).join('')}</ul>
       <p class="sub">Next: 8 quick exercises made from this rule — new sentences every time.</p></div>
       <div class="lfoot"><button class="btn big" id="ptGo">Practise the pattern</button></div>`;
-    document.getElementById('ptQuit').onclick = () => exit();
+    document.getElementById('ptQuit').onclick = () => { ReadAloud.stop(); exit(); };
     box.querySelectorAll('[data-say]').forEach(b => b.onclick = () => App.say(b.dataset.say));
+    const lb = box.querySelector('.lbody');
+    ReadAloud.bar(lb, () => [{ text: p.rule.replace(/<[^>]+>/g, ''), el: lb.querySelector('.bubble') },
+      ...[...lb.querySelectorAll('.learn li')].map((li, k) => ({ parts: [{ lang: 'fr', t: p.ex[k] }], el: li, repeat: true }))], 'Listen to the rule');
     document.getElementById('ptGo').onclick = () => {
+      ReadAloud.stop();
       const items = []; let guard = 0;
       while (items.length < 8 && guard++ < 40) { try { const it = p.make(); if (it && !items.some(x => x.prompt === it.prompt)) items.push(it); } catch (e) {} }
       Drill.run({ title: p.title, items, onFinish: (right, total) => {

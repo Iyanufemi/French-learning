@@ -71,6 +71,9 @@ Imparfait, telling stories, comparing, the conditional, y/en, qui/que/où/dont, 
 - **Conversation mode** (Talk → Conversation): an English speaker and a French speaker take turns; each hears the other in their own language. Face-to-face turns the French half upside down. French → English works free, with Claude, or offline (OPUS-MT fr→en, ≈107 MB, Settings → Offline mode).
 - **App icon and splash**: PNG icons in `icons/` (any + maskable), Apple touch icon; Android builds the splash screen from the icon and the blue background.
 
+## Read aloud (`js/readaloud.js`)
+A **Listen** bar on every How-it-works tool, every pattern lesson and every stage tip. Ada reads the English in an English voice and switches to the French voice for anything in « » and for the examples, highlighting each part as she goes (tap a highlighted block to jump there). **Listen and repeat** is on by default: after each French example she pauses with a countdown for you to say it back — tap the mic to get a score. Pause/resume, stop, 1× / 0.8× speed; uses the same voice-tone setting as the French voice. Settings → Learning has the repeat switch.
+
 ## Roadmap / to review
 - Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).
