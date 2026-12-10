@@ -70,5 +70,28 @@ window.SCENES = [
     { bot: 'Quel jour vous convient ?', en: 'Which day suits you?', hint: 'Mardi, si possible.', keys: ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'demain', 'semaine'] },
     { bot: "Le matin ou l'après-midi ?", en: 'Morning or afternoon?', hint: 'Le matin, vers dix heures.', keys: ['matin', 'apres', 'midi', 'heures', 'soir'] },
     { bot: 'Pouvez-vous me donner votre numéro de téléphone ?', en: 'Can you give me your phone number?', hint: "Oui, c'est le zéro six, douze, trente-quatre…", keys: ['oui', 'numero', 'zero', 'cest', 'six', 'sept', 'voici'] }
-  ], end: ["Parfait, c'est noté. Au revoir !", "Perfect, that's noted. Goodbye!"] }
+  ], end: ["Parfait, c'est noté. Au revoir !", "Perfect, that's noted. Goodbye!"] },
+
+  // ---------- Level 4 ----------
+  { id: 'meeting', level: 4, title: 'Réunion de projet', en: 'A project meeting', role: 'the project manager running a meeting about a new offshore field, asking the student (the geologist) for their view', steps: [
+    { bot: 'Bonjour à tous. Pouvez-vous nous présenter les premiers résultats ?', en: 'Hello everyone. Can you present the first results to us?', hint: 'Selon les données, le champ est très prometteur.', keys: ['donnees', 'resultats', 'selon', 'champ', 'prometteur', 'presenter', 'apres'] },
+    { bot: 'Intéressant. Quels sont les principaux risques, à votre avis ?', en: 'Interesting. What are the main risks, in your opinion?', hint: "D'une part, le forage serait coûteux ; d'autre part, la météo peut poser problème.", keys: ['risque', 'risques', 'forage', 'couteux', 'cher', 'meteo', 'part', 'probleme', 'avis'] },
+    { bot: 'Je ne suis pas sûr que nous ayons le budget. Que proposez-vous ?', en: "I'm not sure we have the budget. What do you propose?", hint: 'Je propose de commencer par une étude plus petite.', keys: ['propose', 'commencer', 'etude', 'pourrait', 'pourrions', 'faudrait', 'reduire', 'budget'] },
+    { bot: 'Combien de temps faudrait-il pour cette étude ?', en: 'How long would this study take?', hint: 'Il faudrait environ trois mois.', keys: ['mois', 'semaines', 'faudrait', 'environ', 'ans', 'an', 'temps'] },
+    { bot: 'Très bien. Pouvez-vous résumer les prochaines étapes ?', en: 'Very good. Can you sum up the next steps?', hint: "Pour résumer, nous allons faire l'étude, puis présenter un budget.", keys: ['resumer', 'resume', 'allons', 'ensuite', 'puis', 'etape', 'etapes', 'budget'] }
+  ], end: ['Merci, excellente présentation. Je vous enverrai le compte rendu.', "Thanks, excellent presentation. I'll send you the minutes."] },
+  { id: 'souvenir', level: 4, title: "Un souvenir d'enfance", en: 'Share a childhood memory', role: "a curious friend asking the student about their childhood in Nigeria", steps: [
+    { bot: "Où est-ce que tu habitais quand tu étais petit ?", en: 'Where did you live when you were little?', hint: "J'habitais à Lagos avec ma famille.", keys: ['habitais', 'vivais', 'lagos', 'etais', 'nigeria', 'abuja', 'village'] },
+    { bot: "Et qu'est-ce que tu faisais le week-end ?", en: 'And what did you do at the weekend?', hint: 'Je jouais au football avec mes amis.', keys: ['jouais', 'allais', 'regardais', 'faisais', 'aidais', 'lisais', 'mangeais'] },
+    { bot: 'Tu te souviens d’un jour spécial ?', en: 'Do you remember a special day?', hint: "Oui, un jour, mon père m'a emmené à la plage.", keys: ['jour', 'oui', 'souviens', 'emmene', 'suis', 'avons', 'est', 'allee', 'alle'] },
+    { bot: "Ah oui ? Et qu'est-ce qui s'est passé ?", en: 'Oh really? And what happened?', hint: "Il faisait très beau et nous avons mangé du poisson.", keys: ['faisait', 'avons', 'ai', 'etait', 'mange', 'nage', 'joue', 'passe', 'vu'] },
+    { bot: "C'est un beau souvenir ! Ta vie a beaucoup changé depuis ?", en: "That's a lovely memory! Has your life changed a lot since?", hint: "Oui, maintenant je travaille et j'habite en France.", keys: ['oui', 'non', 'maintenant', 'change', 'travaille', 'habite', 'beaucoup'] }
+  ], end: ['Merci de m’avoir raconté ça. C’était passionnant !', 'Thanks for telling me that. It was fascinating!'] },
+  { id: 'complaint', level: 4, title: 'Une réclamation', en: 'Make a complaint about a delayed flight', role: 'an airline customer-service agent on the phone, polite but busy', steps: [
+    { bot: 'Service clients, bonjour. Que puis-je faire pour vous ?', en: 'Customer service, hello. What can I do for you?', hint: 'Bonjour, je voudrais faire une réclamation. Mon vol a été annulé.', keys: ['reclamation', 'vol', 'annule', 'retard', 'voudrais', 'probleme', 'plainte'] },
+    { bot: 'Je suis désolé. Quel était le numéro de votre vol ?', en: "I'm sorry. What was your flight number?", hint: "C'était le vol AF 149, de Lagos à Paris.", keys: ['vol', 'cetait', 'numero', 'lagos', 'paris', 'af'] },
+    { bot: 'Je vois. Qu’est-ce que vous aimeriez comme solution ?', en: 'I see. What would you like as a solution?', hint: "J'aimerais être remboursé, ou partir demain matin.", keys: ['aimerais', 'voudrais', 'rembourse', 'remboursement', 'partir', 'demain', 'autre'] },
+    { bot: 'Je peux vous proposer un vol demain à 9 heures. Cela vous convient ?', en: 'I can offer you a flight tomorrow at 9. Does that suit you?', hint: "Oui, cela me convient, à condition d'avoir un hôtel ce soir.", keys: ['oui', 'non', 'convient', 'condition', 'hotel', 'daccord', 'parfait'] },
+    { bot: 'C’est possible. Avez-vous une autre question ?', en: "That's possible. Do you have another question?", hint: 'Non, merci beaucoup pour votre aide.', keys: ['non', 'oui', 'merci', 'aide', 'question', 'bagages', 'valise'] }
+  ], end: ['Je vous envoie la confirmation par e-mail. Bonne soirée !', "I'm sending you the confirmation by email. Have a good evening!"] }
 ];

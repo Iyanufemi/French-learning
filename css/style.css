@@ -422,3 +422,36 @@ body{padding-bottom:0;background:var(--bg)}
 .jin{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom))}
 .jtop{display:flex;gap:10px;align-items:center;font-size:17px;color:var(--ink)}
 .jin p{color:var(--mute);margin:10px 0 0}
+
+/* ================= How French works ================= */
+.seg.scroll2{display:flex;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.seg.scroll2 button{flex:none;padding:10px 14px;scroll-snap-align:start;white-space:nowrap}
+.pattern{width:100%;display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--blue);background:var(--soft);color:var(--ink);border-radius:18px;padding:12px 14px;margin:12px 0 4px}
+.pattern span{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none;font-size:20px}
+.pattern.pass{border-color:var(--good)}.pattern.pass span{background:var(--good)}
+.pattern small{display:block;color:var(--mute);font-size:13px}
+.conj{display:grid;gap:6px;margin:10px 0}
+.crow{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;min-height:48px}
+.cp{font-size:13px;color:var(--mute);font-weight:700}
+.cf{font-size:19px;font-family:"Young Serif",Georgia,serif}.cf b{font-weight:400;color:var(--ink)}.cf i{font-style:normal;color:var(--red)}
+.same{font-size:11px;font-weight:800;color:#fff;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.gf{color:#c0306a}.gm{color:var(--blue)}
+@media (prefers-color-scheme:dark){.gf{color:#ff8fb8}}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.wgrid label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+.blk{display:grid;justify-items:center;border-radius:12px;padding:6px 10px;border:2px solid;min-width:44px}
+.blk b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:20px}
+.blk small{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.blk.subject{border-color:#2340c8;color:#2340c8}.blk.verb,.blk.infinitive{border-color:#16a35f;color:#0f7a46}.blk.participle{border-color:#16a35f;color:#0f7a46;border-style:dashed}
+.blk.neg{border-color:#e5383b;color:#e5383b}.blk.pronoun{border-color:#9a6a00;color:#9a6a00;background:#fff3cf}.blk.object{border-color:#7d86ab;color:var(--ink)}
+@media (prefers-color-scheme:dark){.blk.subject{border-color:#7d93ff;color:#a9b8ff}.blk.verb,.blk.infinitive,.blk.participle{color:#3fd18b}.blk.pronoun{background:#3a2e08;color:#ffc93c}}
+.notes2{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--ink)}
+.tip.warn2{background:color-mix(in srgb,var(--red) 14%,var(--card))}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;color:var(--ink)}
+.story2{font-size:19px;line-height:1.7;font-family:"Young Serif",Georgia,serif}
+.story2 b{font-weight:400;padding:1px 5px;border-radius:6px}.story2 b.imp{background:#fff3cf;color:#7a5200}.story2 b.pc{background:color-mix(in srgb,var(--red) 18%,var(--card));color:var(--red)}
+.rule b.imp{color:#9a6a00}.rule b.pc{color:var(--red)}
+.rule .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.rule .two .link{display:grid;text-align:left;font-size:16px;color:var(--ink);opacity:1;text-decoration:none;background:var(--soft);border-radius:10px;padding:8px 10px}
+.rule .two small{font-size:11px;color:var(--mute);font-weight:800;text-transform:uppercase}

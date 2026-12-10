@@ -159,14 +159,93 @@ window.STAGES = [
     ['The line is bad', 'La ligne est mauvaise|Ça coupe'],
     ["I'll send you an email", 'Je vous envoie un e-mail|Je vous envoie un mail|Je vais vous envoyer un e-mail'],
     ['Thank you for calling', 'Merci de votre appel|Merci pour votre appel'], ['Goodbye, have a good evening', 'Au revoir, bonne soirée']
+  ]}  ,
+  { id: 17, title: "Quand j'étais petit", en: 'Childhood and old habits', level: 'A2+', tip: "Imparfait = the nous form of the present minus -ons, plus -ais, -ais, -ait, -ions, -iez, -aient: nous parlons → je parlais. Only être is irregular: j'étais.", phrases: [
+    ['When I was little, I lived in Lagos', "Quand j'étais petit, j'habitais à Lagos|Quand j'étais petite, j'habitais à Lagos"],
+    ['Every summer, we went to the village', 'Chaque été, nous allions au village|Chaque été, on allait au village'],
+    ['My father worked in a bank', 'Mon père travaillait dans une banque'], ['I played football with my friends', 'Je jouais au football avec mes amis|Je jouais au foot avec mes amis'],
+    ['It was hot', 'Il faisait chaud'], ['We had a big house', 'Nous avions une grande maison|On avait une grande maison'], ['My mother cooked very well', 'Ma mère cuisinait très bien'],
+    ['I was very shy', "J'étais très timide"], ['We watched cartoons on Saturdays', 'Nous regardions des dessins animés le samedi|On regardait des dessins animés le samedi'],
+    ['I wanted to be a doctor', 'Je voulais être médecin'], ['There were a lot of trees', "Il y avait beaucoup d'arbres"], ['My grandmother told stories', 'Ma grand-mère racontait des histoires'],
+    ['I went to school on foot', "J'allais à l'école à pied"], ["We didn't have a car", "Nous n'avions pas de voiture|On n'avait pas de voiture"], ['It was a happy time', "C'était une époque heureuse"]
+  ]},
+  { id: 18, title: 'Il était une fois', en: 'Telling a story', level: 'A2+', tip: "The imparfait sets the scene (weather, feelings, what was going on); the passé composé moves the story (what happened next). « Je dormais quand le téléphone a sonné. »", phrases: [
+    ['It was raining when I arrived', 'Il pleuvait quand je suis arrivé|Il pleuvait quand je suis arrivée'], ['I was sleeping when the phone rang', 'Je dormais quand le téléphone a sonné'],
+    ['Suddenly, the lights went out', "Soudain, la lumière s'est éteinte"], ['We were eating when Marc called', 'Nous mangions quand Marc a appelé|On mangeait quand Marc a appelé'],
+    ['She was tired, so she went to bed', "Elle était fatiguée, alors elle s'est couchée"], ['The street was empty', 'La rue était vide'],
+    ['Then I opened the door', "Ensuite, j'ai ouvert la porte|Puis j'ai ouvert la porte"], ['There was a man in front of the house', 'Il y avait un homme devant la maison'],
+    ['He was wearing a black coat', 'Il portait un manteau noir'], ['He asked me a question', "Il m'a posé une question"], ["I didn't know what to say", 'Je ne savais pas quoi dire'],
+    ['Finally, we laughed', 'Finalement, nous avons ri|Finalement, on a ri'], ['At first, I was scared', "Au début, j'avais peur"], ['That day, everything changed', 'Ce jour-là, tout a changé'],
+    ['It was the best day of my life', "C'était le plus beau jour de ma vie|C'était le meilleur jour de ma vie"]
+  ]},
+  { id: 19, title: 'Comparer', en: 'Comparing things', level: 'A2+', tip: "plus … que (more), moins … que (less), aussi … que (as). bon → meilleur (better), bien → mieux. The adjective still agrees: elle est plus grande.", phrases: [
+    ['The train is faster than the bus', 'Le train est plus rapide que le bus'], ['This hotel is less expensive', 'Cet hôtel est moins cher'],
+    ['She is as tall as her brother', 'Elle est aussi grande que son frère'], ['This coffee is better', 'Ce café est meilleur'],
+    ["It's the best restaurant in the city", "C'est le meilleur restaurant de la ville"], ["It's the biggest company in Nigeria", "C'est la plus grande entreprise du Nigeria"],
+    ['I work more than before', "Je travaille plus qu'avant"], ['I speak French better now', 'Je parle mieux français maintenant|Je parle mieux le français maintenant'],
+    ["It's worse than yesterday", "C'est pire qu'hier"], ['He has more experience than me', "Il a plus d'expérience que moi"],
+    ['There are fewer people today', "Il y a moins de monde aujourd'hui"], ["It's hotter in Lagos than in Paris", "Il fait plus chaud à Lagos qu'à Paris"],
+    ["It's the most interesting book", "C'est le livre le plus intéressant"], ['I prefer the old version', "Je préfère l'ancienne version"], ['Paris is bigger than Lyon', 'Paris est plus grand que Lyon|Paris est plus grande que Lyon']
+  ]},
+  { id: 20, title: 'Je voudrais', en: 'Polite requests and “if…”', level: 'A2+', tip: "Conditional = future stem + imparfait endings: je voudrais, j'irais, ce serait. « Si » + imparfait → conditional: Si j'avais le temps, je voyagerais.", phrases: [
+    ['I would like a room with a view', 'Je voudrais une chambre avec vue'], ['Could you help me?', "Pourriez-vous m'aider ?|Tu pourrais m'aider ?"],
+    ['It would be better to wait', "Ce serait mieux d'attendre|Il vaudrait mieux attendre"], ['If I had time, I would travel more', "Si j'avais le temps, je voyagerais plus"],
+    ['If it rains, we will stay at home', "S'il pleut, nous resterons à la maison|S'il pleut, on restera à la maison"],
+    ['What would you do in my place?', "Que feriez-vous à ma place ?|Qu'est-ce que tu ferais à ma place ?"], ['I would go to Canada', "J'irais au Canada"],
+    ['You should rest', 'Vous devriez vous reposer|Tu devrais te reposer'], ['We could meet on Monday', 'Nous pourrions nous voir lundi|On pourrait se voir lundi'],
+    ['I would love to come', "J'aimerais beaucoup venir|J'adorerais venir"], ['If I were you, I would accept', "Si j'étais vous, j'accepterais|Si j'étais toi, j'accepterais|À votre place, j'accepterais"],
+    ['Would you have a pen?', 'Auriez-vous un stylo ?|Tu aurais un stylo ?'], ['That would be great', 'Ce serait génial'], ['I would prefer tea', 'Je préférerais du thé'],
+    ['If I won the lottery, I would buy a house', "Si je gagnais au loto, j'achèterais une maison"]
+  ]},
+  { id: 21, title: 'Y et en', en: 'The little words y and en', level: 'B1', tip: "« y » replaces à + a place or thing (J'y vais = I'm going there). « en » replaces de + something, or a quantity (J'en ai deux). Both go before the verb.", phrases: [
+    ["I'm going there tomorrow", "J'y vais demain"], ['I think about it every day', "J'y pense tous les jours"], ['We live there', 'Nous y habitons|On y habite'],
+    ['I have two of them', "J'en ai deux"], ['Do you want some?', 'Vous en voulez ?|Tu en veux ?|En voulez-vous ?'], ['He talks about it a lot', 'Il en parle beaucoup'],
+    ['There are some in the fridge', 'Il y en a dans le frigo'], ["I've never been there", "Je n'y suis jamais allé|Je n'y suis jamais allée"], ["I don't want any", "Je n'en veux pas"],
+    ["Let's go!", 'Allons-y !'], ['I need it', "J'en ai besoin"], ["Don't think about it", "N'y pense pas|N'y pensez pas"],
+    ['How many do you have?', 'Combien en avez-vous ?|Tu en as combien ?'], ["I'm used to it", "J'y suis habitué|J'y suis habituée"], ["I'm coming back from there", "J'en reviens"]
+  ]},
+  { id: 22, title: 'Qui, que, où', en: 'Linking ideas', level: 'B1', tip: "« qui » is the subject of the next verb (l'homme qui parle); « que » is the object (le livre que je lis); « où » is a place or time (la ville où j'habite); « dont » replaces de (le livre dont je parle).", phrases: [
+    ['The man who works with me is Nigerian', "L'homme qui travaille avec moi est nigérian"], ['The book that I am reading is interesting', 'Le livre que je lis est intéressant'],
+    ['The city where I live is beautiful', "La ville où j'habite est belle"], ['The colleague I called is on leave', "Le collègue que j'ai appelé est en congé"],
+    ['The day when I arrived, it was cold', 'Le jour où je suis arrivé, il faisait froid|Le jour où je suis arrivée, il faisait froid'],
+    ["It's the person who helped me", "C'est la personne qui m'a aidé|C'est la personne qui m'a aidée"],
+    ['The report you sent is very clear', 'Le rapport que vous avez envoyé est très clair|Le rapport que tu as envoyé est très clair'],
+    ["That's what I want", "C'est ce que je veux"], ["That's what is important", "C'est ce qui est important"],
+    ['The office where we work is new', 'Le bureau où nous travaillons est nouveau|Le bureau où on travaille est nouveau'],
+    ['Do you know the woman who is speaking?', 'Vous connaissez la femme qui parle ?|Tu connais la femme qui parle ?'],
+    ['The film we saw was excellent', "Le film que nous avons vu était excellent|Le film qu'on a vu était excellent"],
+    ['The field we are exploring is offshore', 'Le champ que nous explorons est en mer'], ['I have a friend whose brother is a pilot', "J'ai un ami dont le frère est pilote"],
+    ['The restaurant I told you about is closed', "Le restaurant dont je vous ai parlé est fermé|Le restaurant dont je t'ai parlé est fermé"]
+  ]},
+  { id: 23, title: 'Il faut que', en: 'Necessity, wishes and doubt', level: 'B1', tip: "After « il faut que », wishes, feelings and doubt, French uses the subjunctive: take the ils form (ils partent → part-) and add -e, -es, -e, -ions, -iez, -ent. Key irregulars: sois, aie, fasse, aille, puisse.", phrases: [
+    ['I have to leave', 'Il faut que je parte'], ['You must come', 'Il faut que vous veniez|Il faut que tu viennes'],
+    ['I want you to be happy', 'Je veux que tu sois heureux|Je veux que tu sois heureuse|Je veux que vous soyez heureux'],
+    ['It is important that we finish today', "Il est important que nous finissions aujourd'hui|Il est important qu'on finisse aujourd'hui"],
+    ["I'm happy that you are here", 'Je suis content que vous soyez là|Je suis contente que vous soyez là|Je suis content que tu sois là|Je suis contente que tu sois là'],
+    ['We have to do the report', "Il faut que nous fassions le rapport|Il faut qu'on fasse le rapport"], ['I would like you to call me', "J'aimerais que vous m'appeliez|J'aimerais que tu m'appelles"],
+    ["It's possible that he is late", "Il est possible qu'il soit en retard"], ['I doubt that it is true', 'Je doute que ce soit vrai'],
+    ['Before you leave, call me', 'Avant que tu partes, appelle-moi|Avant que vous partiez, appelez-moi'], ['Although it is late, I am working', "Bien qu'il soit tard, je travaille"],
+    ["I'm afraid it might rain", "J'ai peur qu'il pleuve"], ['You have to speak French here', 'Il faut parler français ici'], ['I think that he is right', "Je pense qu'il a raison"],
+    ["I don't think that he is right", "Je ne pense pas qu'il ait raison"]
+  ]},
+  { id: 24, title: 'En réunion', en: 'Meetings and professional French', level: 'B1', tip: "Professional French is more formal: « nous » rather than « on », full negatives with « ne », and linking words like cependant, d'une part… d'autre part, pour résumer.", phrases: [
+    ["Let's start, shall we?", 'On commence ?|Nous commençons ?'], ["I'd like to present our results", "Je voudrais vous présenter nos résultats|J'aimerais vous présenter nos résultats"],
+    ['According to the data, the field is promising', "Selon les données, le champ est prometteur|D'après les données, le champ est prometteur"],
+    ['I agree with you on this point', "Je suis d'accord avec vous sur ce point"],
+    ["I'm not sure that's a good idea", 'Je ne suis pas sûr que ce soit une bonne idée|Je ne suis pas sûre que ce soit une bonne idée'],
+    ['Could you clarify that?', 'Pourriez-vous préciser ?|Pourriez-vous clarifier ce point ?'], ['What is the deadline?', 'Quelle est la date limite ?|Quel est le délai ?'],
+    ['We need to reduce costs', 'Nous devons réduire les coûts|Il faut réduire les coûts'], ["Let's move on to the next point", 'Passons au point suivant'],
+    ['To sum up', 'Pour résumer|En résumé'], ['On the one hand… on the other hand…', "D'une part… d'autre part…"],
+    ['However, there are risks', 'Cependant, il y a des risques|Pourtant, il y a des risques'], ["I'll send you the minutes", 'Je vous enverrai le compte rendu|Je vous envoie le compte rendu'],
+    ['Does anyone have questions?', "Quelqu'un a des questions ?|Est-ce que quelqu'un a des questions ?"], ['Thank you all for your attention', 'Merci à tous pour votre attention|Merci à tous de votre attention']
   ]}
 ];
-
 // Chat levels and the stage you must pass to open each.
 window.CHAT_LEVELS = [
   { level: 1, after: 8, name: 'Chat level 1', desc: 'Slow, simple French using words from stages 1–8. English translation always shown.' },
   { level: 2, after: 12, name: 'Chat level 2', desc: 'Everyday topics, past and future. Tap a line to see the English.' },
-  { level: 3, after: 16, name: 'Chat level 3', desc: 'Natural speed, opinions and role-plays. English hidden unless you ask.' }
+  { level: 3, after: 16, name: 'Chat level 3', desc: 'Natural speed, opinions and role-plays. English hidden unless you ask.' },
+  { level: 4, after: 24, name: 'Chat level 4', desc: 'B1: meetings, debates, telling stories and solving problems — natural French, English only on request.' }
 ];
 
 window.PASS_MARK = 80;          // % needed in each test

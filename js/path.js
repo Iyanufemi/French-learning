@@ -34,6 +34,7 @@ window.Path = (() => {
     const cur = currentStage(), s = STAGES.find(x => x.id === cur);
     if (passed(STAGES.length)) return { stage: s, kind: 'review', label: 'Review your mistakes and cards' };
     const ld = ((Store.data.path.lessons || {})[cur]) || [];
+    if (Patterns.has(cur) && !Patterns.done(cur) && !ld.some(Boolean)) return { stage: s, kind: 'pattern', label: 'How it works: ' + Patterns.title(cur) };
     for (let li = 0; li < Lesson.PER_STAGE; li++) if (!ld[li]) return { stage: s, kind: 'lesson', li, label: `Lesson ${li + 1} of ${Lesson.PER_STAGE}` };
     const t = TESTS.find(t => (res(cur)[t.key] || 0) < PASS_MARK);
     return { stage: s, kind: 'test', test: t.key, label: t.name };
@@ -54,6 +55,8 @@ window.Path = (() => {
     document.getElementById('jNo').onclick = close;
     document.getElementById('jGo').onclick = () => { close(); openPlacement({ mode: 'jump', from: cur, to: id - 1 }); };
   }
+  function openPattern(id, back) { view = { name: 'lesson' }; setFocus(); Patterns.start(id, area(), () => { view = back || { name: 'stage', id }; render(); }); window.scrollTo(0, 0); }
+  function openGrammar(tab) { view = { name: 'basics' }; setFocus(); Grammar.open(tab, area(), () => { view = { name: 'list' }; render(); }); }
   function openStory(id) { view = { name: 'story' }; setFocus(); Stories.play(id, area(), () => { view = { name: 'list' }; render(); }); window.scrollTo(0, 0); }
 
   // ---------- Home: Continue card + winding path ----------
@@ -64,13 +67,13 @@ window.Path = (() => {
     let html = `<div class="cont">
         <div class="cont-top"><span class="eyebrow">Stage ${nx.stage.id} · ${esc(nx.stage.title)}</span><span class="sub" style="margin:0">${esc(nx.label)}</span></div>
         <h2>${esc(nx.stage.en)}</h2>
-        <button class="btn big red cont-go" id="goNext">${nx.kind === 'review' ? 'Review' : nx.kind === 'test' ? 'Take the test' : 'Continue'} ${Icon.arrow({ size: 20 })}</button>
+        <button class="btn big red cont-go" id="goNext">${nx.kind === 'review' ? 'Review' : nx.kind === 'test' ? 'Take the test' : nx.kind === 'pattern' ? 'Learn the pattern' : 'Continue'} ${Icon.arrow({ size: 20 })}</button>
         ${done === 0 ? '<button class="link placelink" id="placeBtn">Already know some French? Take the placement test →</button>' : ''}
         <div class="chips2"><span>${qDone} of ${qs.length} quests done</span><span class="${toGoal ? '' : 'ok'}">${toGoal ? toGoal + ' XP to your goal' : 'Daily goal reached'}</span>${g.freezes ? `<span>${g.freezes} streak freeze${g.freezes > 1 ? 's' : ''}</span>` : ''}</div>
       </div>
       <details class="quests-box"><summary>Today's quests <b>${qDone}/${qs.length}</b></summary><ul class="quests">${qs.map(q => `<li class="${q.done ? 'qd' : ''}"><span>${q.done ? '✓' : '○'} ${esc(q.label)}</span><i style="--w:${Math.round(q.n / q.target * 100)}%">${q.n}/${q.target}</i></li>`).join('')}</ul></details>
       <div class="quick">
-        <button data-basic="abc"><span class="aa">Aa</span>Alphabet</button><button data-basic="sounds"><span class="aa">ou</span>Sounds</button><button data-basic="num"><span class="aa">123</span>Numbers</button>
+        <button data-grammar="gender"><span class="aa">⚙︎</span>How it works</button><button data-basic="abc"><span class="aa">Aa</span>Alphabet</button><button data-basic="sounds"><span class="aa">ou</span>Sounds</button><button data-basic="num"><span class="aa">123</span>Numbers</button>
         ${nm ? `<button id="fixM" class="warn">${Icon.fix({ size: 22 })}Mistakes<em>${nm}</em></button>` : ''}
       </div>
       <div class="maphead"><b>Your path</b><span class="sub" style="margin:0">${done} of ${STAGES.length} stages passed</span></div>`;
@@ -106,11 +109,13 @@ window.Path = (() => {
     area().innerHTML = html + '</div>';
 
     document.getElementById('goNext').onclick = () => {
-      if (nx.kind === 'lesson') openLesson(nx.stage.id, nx.li);
+      if (nx.kind === 'pattern') openPattern(nx.stage.id, { name: 'list' });
+      else if (nx.kind === 'lesson') openLesson(nx.stage.id, nx.li);
       else if (nx.kind === 'test') startTest(nx.stage.id, nx.test);
       else if (Lesson.mistakes()) openMistakes(); else App.go('practice');
     };
     area().querySelectorAll('[data-basic]').forEach(b => b.onclick = () => openBasics(b.dataset.basic));
+    area().querySelectorAll('[data-grammar]').forEach(b => b.onclick = () => openGrammar(b.dataset.grammar));
     const pb = document.getElementById('placeBtn'); if (pb) pb.onclick = () => openPlacement({ mode: 'placement' });
     const fx = document.getElementById('fixM'); if (fx) fx.onclick = openMistakes;
     area().querySelectorAll('[data-story]').forEach(b => b.onclick = () => {
@@ -133,6 +138,7 @@ window.Path = (() => {
     area().innerHTML = `<button class="link back" id="pBack">← All stages</button>
       <h3 class="sth">Stage ${s.id} · ${esc(s.title)}</h3><p class="sub">${esc(s.en)} · level ${s.level}${passed(id) ? ' · <b class="okc">Passed ✓</b>' : ''}</p>
       ${s.tip ? `<div class="tip">💡 ${esc(s.tip)}</div>` : ''}
+      ${Patterns.has(id) ? `<button class="pattern ${Patterns.done(id) ? 'pass' : ''}" id="ptOpen"><span>${Patterns.done(id) ? Icon.check({ size: 22 }) : '⚙︎'}</span><div><b>How it works: ${esc(Patterns.title(id))}</b><small>${Patterns.done(id) ? 'Done — practise again any time' : 'Start here: the rule behind this stage, then 8 quick drills'}</small></div></button>` : ''}
       <h3>Lessons</h3><div class="lessons">${[0, 1, 2].map(li => { const d = (((Store.data.path.lessons || {})[id]) || [])[li]; const openL = li === 0 || (((Store.data.path.lessons || {})[id]) || [])[li - 1] || d;
         return `<button class="lcard ${d ? 'pass' : ''}" data-l="${li}" ${openL ? '' : 'disabled'}><span>${d ? '✓' : openL ? li + 1 : '🔒'}</span><b>Lesson ${li + 1}</b><small>${s.phrases.slice(li * 5, li * 5 + 5).length} phrases · ~5 min</small></button>`; }).join('')}</div>
       <h3>Tests</h3>${testsOpen ? '' : `<p class="sub">Finish the ${Lesson.PER_STAGE} lessons to open the tests.</p>`}
@@ -146,6 +152,7 @@ window.Path = (() => {
     area().querySelectorAll('[data-p]').forEach(b => b.onclick = () => Practice.start(main(s.phrases[b.dataset.p][1]), b, document.getElementById('lsc' + b.dataset.p), sc => { Store.addScore(null, sc); Store.markActive(); App.refreshBadges(); }));
     area().querySelectorAll('[data-t]').forEach(b => b.onclick = () => startTest(id, b.dataset.t));
     area().querySelectorAll('[data-l]').forEach(b => b.onclick = () => openLesson(id, +b.dataset.l));
+    const pto = document.getElementById('ptOpen'); if (pto) pto.onclick = () => openPattern(id);
     document.getElementById('addAll').onclick = e => {
       s.phrases.forEach(p => Store.addPhrase({ en: p[0], fr: main(p[1]), say: '', notes: alts(p[1]).length > 1 ? 'Also: ' + alts(p[1]).slice(1).join(' · ') : '', words: [] }));
       Store.markActive(); App.refreshBadges(); App.renderHist(); e.currentTarget.textContent = '✓ Added to your cards'; e.currentTarget.disabled = true;
@@ -297,5 +304,5 @@ window.Path = (() => {
     if (newChat) document.getElementById('fChat').onclick = () => App.go('chat');
   }
 
-  return { render, passed, openMistakes, openBasics, openPlacement, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
+  return { render, passed, openMistakes, openBasics, openPlacement, openGrammar, go: v => { view = v; }, chatUnlocked, currentStage, reset: () => { view = { name: 'list' }; test = null; } };
 })();
