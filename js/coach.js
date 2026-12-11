@@ -128,5 +128,5 @@ Reply ONLY with JSON: {"fr":"your reply in French","en":"English translation of 
     busy = false;
   }
 
-  return { render };
+  return { render, DAILY };
 })();

@@ -71,7 +71,7 @@ window.ReadAloud = (() => {
   }
   const pauseIcon = () => '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 
-  function stop() { token++; paused = false; if (resumeFn) resumeFn(); try { speechSynthesis.cancel(); } catch (e) {} mark(null); document.querySelectorAll('.ra-turn').forEach(t => { t.hidden = true; t.classList.remove('ra-near'); if (ui && ui.el.isConnected && t.parentNode !== ui.el && ui.el.contains(t) === false && t.dataset.home === '1') ui.el.appendChild(t); }); if (ui) setState('idle'); }
+  function stop() { token++; paused = false; if (resumeFn) resumeFn(); Speech.cancel(); mark(null); document.querySelectorAll('.ra-turn').forEach(t => { t.hidden = true; t.classList.remove('ra-near'); if (ui && ui.el.isConnected && t.parentNode !== ui.el && ui.el.contains(t) === false && t.dataset.home === '1') ui.el.appendChild(t); }); if (ui) setState('idle'); }
 
   // Adds the Listen bar at the top of `container`. getSegs() builds the segments when playback starts.
   function bar(container, getSegs, label = 'Listen to this') {
@@ -87,7 +87,7 @@ window.ReadAloud = (() => {
     const me = ui;
     el.querySelector('.ra-play').onclick = () => {
       if (el.dataset.state === 'idle') { me.segs = getSegs(); bindJumps(me); play(me.segs, 0); }
-      else if (!paused) { paused = true; try { speechSynthesis.cancel(); } catch (e) {} setState('paused'); }
+      else if (!paused) { paused = true; Speech.cancel(); setState('paused'); }
       else { paused = false; setState('playing'); if (resumeFn) { const r = resumeFn; resumeFn = null; r(); } }
     };
     el.querySelector('.ra-stop').onclick = stop;

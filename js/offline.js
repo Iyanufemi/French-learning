@@ -211,6 +211,7 @@ window.Offline = (() => {
       + row('ofFr', 'French microphone', 'Scores your French speaking with no internet.')
       + row('ofFe', 'Translator (French → English)', 'For conversation mode with no internet.')
       + row('ofWh', 'Offline microphone (Whisper)', 'Works in any browser, including Chrome on Android. Understands English and French; it writes out your words a moment after you stop.')
+      + row('ofAda', "Ada's recorded voice", 'Her ElevenLabs recordings of lessons, stories and explanations, saved for offline.')
       + `<div class="offrow"><div><b>French voice</b><small>Reads French aloud.</small><span class="offst" id="ofVoSt"></span></div></div>`;
 
     // Translator
@@ -277,6 +278,22 @@ window.Offline = (() => {
           if (!online()) { s.textContent = 'Connect to Wi-Fi first.'; return; }
           b.disabled = true;
           try { await loadWhisper((pc, mb) => s.textContent = `Downloading… ${pc}% (${mb} MB)`); s.textContent = '✓ Ready offline (≈77 MB saved on this device)'; b.hidden = true; }
+          catch (e) { s.textContent = 'Download failed: ' + e.message; b.disabled = false; }
+        };
+      }
+    }
+
+    // Ada's recorded voice
+    { const s = document.getElementById('ofAdaSt'), b = document.getElementById('ofAdaBtn');
+      const st0 = await Voice.stats();
+      if (!st0.total) s.textContent = 'Not recorded yet — run the “Ada\'s voice” job on GitHub.';
+      else if (st0.cached >= st0.total) s.textContent = `✓ Ready offline (${st0.total} recordings)`;
+      else {
+        s.textContent = `${st0.cached} of ${st0.total} recordings saved — about ${Math.max(1, Math.round(st0.total * 18 / 1024))} MB`; b.hidden = false;
+        b.onclick = async () => {
+          if (!online()) { s.textContent = 'Connect to Wi-Fi first.'; return; }
+          b.disabled = true;
+          try { await Voice.downloadAll((d, t) => s.textContent = `Downloading… ${d} of ${t}`); s.textContent = `✓ Ready offline (${st0.total} recordings)`; b.hidden = true; }
           catch (e) { s.textContent = 'Download failed: ' + e.message; b.disabled = false; }
         };
       }

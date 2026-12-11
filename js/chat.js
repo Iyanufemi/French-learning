@@ -177,5 +177,5 @@ Reply ONLY with JSON: {"fr":"your reply in French","en":"English translation","f
     busy = false;
   }
 
-  return { render, pick: 0 };
+  return { render, pick: 0, ACKS };
 })();

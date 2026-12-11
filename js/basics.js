@@ -279,5 +279,5 @@ window.Basics = (() => {
     next();
   }
 
-  return { open, spell, chunks };
+  return { open, spell, chunks, DATA: { ABC, ACCENTS, SOUND_RULES, BUILD_WORDS, NUMBER_RULES } };
 })();
