@@ -52,7 +52,7 @@ const lines = await page.evaluate(() => {
 });
 await browser.close(); server.close();
 
-lines.sort((a, b) => (a.lang + a.text).localeCompare(b.lang + b.text));
+// Keep the order lines were found in: stage 1 phrases first, then onward — so a small test run records what you hear first.
 const chars = lines.reduce((n, l) => n + l.text.length, 0);
 await writeFile(new URL('./lines.json', import.meta.url), JSON.stringify({ count: lines.length, characters: chars, lines }, null, 1) + '\n');
 console.log(`Collected ${lines.length} lines (${lines.filter(l => l.lang === 'fr').length} French, ${lines.filter(l => l.lang === 'en').length} English), ${chars} characters.`);
