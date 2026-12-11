@@ -67,7 +67,21 @@ window.Speech = (() => {
     speechSynthesis.onvoiceschanged = () => { loadVoices(); window.dispatchEvent(new Event('voiceschanged')); };
   }
 
+  // Ada's recorded voice first (if this exact line — or each of its sentences — was recorded), else the phone's voice.
   function speak(text, opts = {}) {
+    const lang = opts.lang || 'fr-FR';
+    const rec = window.Voice && Voice.files(lang, text);
+    if (rec) {
+      try { speechSynthesis.cancel(); } catch (e) {}
+      const r = opts.rate || 0.9, pb = lang.startsWith('fr') ? Math.min(1, r / 0.85) : Math.min(1, r);
+      return Voice.play(rec, Math.max(0.6, pb)).then(res => res === 'error' ? ttsSpeak(text, opts) : undefined);
+    }
+    return ttsSpeak(text, opts);
+  }
+  function cancel() { if (window.Voice) Voice.stop(); try { speechSynthesis.cancel(); } catch (e) {} }
+
+  function ttsSpeak(text, opts = {}) {
+    if (window.Voice) Voice.stop();
     return new Promise((resolve, reject) => {
       if (!('speechSynthesis' in window)) return reject('unsupported');
       speechSynthesis.cancel();
@@ -93,5 +107,5 @@ window.Speech = (() => {
     });
   }
 
-  return { canListen, listen, stop, speak, voices: () => voices.length ? voices : loadVoices() };
+  return { canListen, listen, stop, speak, cancel, voices: () => voices.length ? voices : loadVoices() };
 })();

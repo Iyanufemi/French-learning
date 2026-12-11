@@ -209,7 +209,7 @@ window.App = (() => {
   window.addEventListener('voiceschanged', fillVoices);
   function openSettings() {
     const s = S();
-    $('sPitch').value = String(s.pitch || 1); $('sGoal').value = String(Game.data().goal); $('sHearts').checked = s.hearts !== false; $('sSound').checked = s.sound !== false; $('sRepeat').checked = s.repeat !== false; $('sRemind').value = s.reminder || '20:00';
+    $('sPitch').value = String(s.pitch || 1); $('sGoal').value = String(Game.data().goal); $('sHearts').checked = s.hearts !== false; $('sSound').checked = s.sound !== false; $('sRepeat').checked = s.repeat !== false; $('sAda').checked = s.adaVoice !== false; $('sRemind').value = s.reminder || '20:00';
     $('sEngine').value = s.engine; $('sKey').value = s.key; $('sFormal').value = s.formal; $('sAccent').value = s.accent; $('sRate').value = String(s.rate);
     fillVoices(); $('backupBox').hidden = true; $('settings').hidden = false; Offline.renderPanel();
   }
@@ -219,7 +219,7 @@ window.App = (() => {
   $('settings').onclick = e => { if (e.target.id === 'settings') $('settings').hidden = true; };
   $('saveSettings').onclick = () => {
     Object.assign(S(), { engine: $('sEngine').value, key: $('sKey').value.trim(), formal: $('sFormal').value, accent: $('sAccent').value, voice: $('sVoice').value, rate: +$('sRate').value });
-    Object.assign(S(), { pitch: +$('sPitch').value, hearts: $('sHearts').checked, sound: $('sSound').checked, repeat: $('sRepeat').checked, reminder: $('sRemind').value });
+    Object.assign(S(), { pitch: +$('sPitch').value, hearts: $('sHearts').checked, sound: $('sSound').checked, repeat: $('sRepeat').checked, adaVoice: $('sAda').checked, reminder: $('sRemind').value });
     Game.data().goal = +$('sGoal').value; Game.refresh();
     Store.save(); $('settings').hidden = true; toast('Settings saved');
     if (!$('v-talk').hidden) renderTalk();

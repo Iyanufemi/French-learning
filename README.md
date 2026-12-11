@@ -76,6 +76,12 @@ Imparfait, telling stories, comparing, the conditional, y/en, qui/que/où/dont, 
 ## Read aloud (`js/readaloud.js`)
 A **Listen** bar on every How-it-works tool, every pattern lesson and every stage tip. Ada reads the English in an English voice and switches to the French voice for anything in « » and for the examples, highlighting each part as she goes (tap a highlighted block to jump there). **Listen and repeat** is on by default: after each French example she pauses with a countdown for you to say it back — tap the mic to get a score. Pause/resume, stop, 1× / 0.8× speed; uses the same voice-tone setting as the French voice. Settings → Learning has the repeat switch.
 
+## Ada's voice (ElevenLabs)
+
+Ada's lines are recorded once with ElevenLabs (voice `jB2lPb5DhAX6l1TLkKXy`, one voice for French and English) and served as MP3s from `audio/`. Parle plays a recording when the exact line exists and uses the phone's voice for everything else (your own translations, chat replies). Settings → Voice has an on/off switch; Settings → Offline can save all recordings to the phone.
+
+To record or update: **Actions → "Ada's voice (ElevenLabs)" → Run workflow**. It needs the repo secret `ELEVENLABS_API_KEY` (the key never goes in the code). Start with *Dry run* to see the character count, then run with a character limit that fits your plan. Each run records only lines that are new, then pushes them to the branch `ada-voice-audio` for you to merge. Scripts: `tools/voice/collect.mjs` (lists every fixed line Parle speaks → `tools/voice/lines.json`) and `tools/voice/generate.mjs`.
+
 ## Roadmap / to review
 - Leaderboards with friends (needs a small server and accounts).
 - Review whether the daily coach (Camille) and the translator should stay open or be locked behind path stages (currently open).

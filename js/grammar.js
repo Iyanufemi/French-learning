@@ -347,5 +347,17 @@ window.Grammar = (() => {
     } }, box, () => { document.body.classList.remove('focus'); draw(); });
   }
 
-  return { open, guessGender, buildSentence: s => { const k = ws; ws = Object.assign({}, ws, s); const r = buildSentence(); ws = k; return r; }, convert };
+  // For the voice recorder: the read-aloud parts of a tool, built off-screen. opts.inf = a verb for the verb tool.
+  function segsFor(t, opts = {}) {
+    const keep = { tab, past, vSel: Object.assign({}, vSel) };
+    const z = document.createElement('div'); z.style.display = 'none'; document.body.appendChild(z);
+    tab = t;
+    if (t === 'past') past = STORY.slice(0, -1).map(s => s[4] === 'imp' ? s[2] : s[3]);
+    if (opts.inf) vSel = { inf: opts.inf, tense: opts.tense || 'present' };
+    let out = [];
+    try { ({ gender: drawGender, verbs: drawVerbs, order: drawOrder, cognates: drawCognates, past: drawPast, spoken: drawSpoken })[t](z); out = readSegs(z).map(s => s.parts || ReadAloud.parse(s.text || '')); }
+    finally { tab = keep.tab; past = keep.past; vSel = keep.vSel; z.remove(); }
+    return out;
+  }
+  return { open, segsFor, guessGender, buildSentence: s => { const k = ws; ws = Object.assign({}, ws, s); const r = buildSentence(); ws = k; return r; }, convert };
 })();

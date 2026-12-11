@@ -1,0 +1,69 @@
+name: Ada's voice (ElevenLabs)
+
+# Run by hand: Actions → "Ada's voice (ElevenLabs)" → Run workflow.
+# Needs the repo secret ELEVENLABS_API_KEY. The key stays on GitHub — it never goes into the code or the website.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run — only count the characters, record nothing'
+        type: boolean
+        default: true
+      max_chars:
+        description: 'Most characters to spend this run (0 = no limit)'
+        default: '2000'
+      voice_id:
+        description: 'ElevenLabs voice ID'
+        default: 'jB2lPb5DhAX6l1TLkKXy'
+      model_id:
+        description: 'ElevenLabs model'
+        type: choice
+        default: eleven_multilingual_v2
+        options: [eleven_multilingual_v2, eleven_flash_v2_5, eleven_turbo_v2_5]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Continue from recordings not merged yet (so nothing is paid for twice)
+        run: |
+          git config user.name "Ada's voice bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin ada-voice-audio >/dev/null; then
+            git checkout -B ada-voice-audio origin/ada-voice-audio
+            git merge --no-edit origin/main || { git merge --abort; git checkout main; }
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install a headless browser
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: List every line Parle speaks
+        run: node tools/voice/collect.mjs
+      - name: Record Ada
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_ID: ${{ inputs.voice_id }}
+          MODEL_ID: ${{ inputs.model_id }}
+          MAX_CHARS: ${{ inputs.max_chars }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node tools/voice/generate.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Save the recordings on a branch for you to merge
+        if: ${{ !inputs.dry_run }}
+        run: |
+          git add audio tools/voice/lines.json
+          if git diff --cached --quiet; then echo "Nothing new recorded." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          BR="ada-voice-audio"
+          git checkout -B "$BR"
+          git commit -m "Ada's voice: $(ls audio/*.mp3 | wc -l) recordings"
+          git push origin "$BR"
+          echo "Recordings pushed to branch **$BR** — merge it: https://github.com/${{ github.repository }}/compare/main...$BR" | tee -a "$GITHUB_STEP_SUMMARY"

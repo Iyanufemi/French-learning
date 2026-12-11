@@ -48,7 +48,7 @@ window.Converse = (() => {
     if (listening) { listening.stop(); return; }
     if (busy) return;
     if (!Speech.canListen()) { stEl.textContent = side === 'en' ? 'No microphone here — type below.' : 'Pas de micro — tapez en bas.'; return; }
-    Speech.stop && speechSynthesis && speechSynthesis.cancel();
+    Speech.cancel();
     btn.classList.add('on'); stEl.textContent = side === 'en' ? 'Listening… tap again when done' : 'J’écoute… touchez encore pour finir';
     const lang = side === 'en' ? Store.data.settings.accent : 'fr-FR';
     listening = Speech.listen(lang, {
